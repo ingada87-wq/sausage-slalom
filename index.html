@@ -1,0 +1,358 @@
+<script src="https://telegram.org"></script>
+<script>
+  window.Telegram.WebApp.ready();
+  window.Telegram.WebApp.expand();
+</script>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Колбасный слалом</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #1a2d42;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      touch-action: none;
+    }
+    #game-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(180deg, #5ba4e5 0%, #cce6ff 100%);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .hud {
+      position: absolute;
+      top: max(12px, env(safe-area-inset-top));
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .hud-group {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .pill {
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid #2b4c6f;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-weight: 800;
+      font-size: 15px;
+      color: #16293d;
+      box-shadow: 0 3px 0 rgba(22, 41, 61, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .icon-btn {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid #2b4c6f;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      font-size: 18px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(22, 41, 61, 0.25);
+      color: #16293d;
+    }
+    .icon-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(22, 41, 61, 0.25);
+    }
+    .progress-bar {
+      width: 110px;
+      height: 12px;
+      background: #d8e6f3;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #2b4c6f;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff7b54, #ff3d5a);
+      transition: width 0.15s ease-out;
+    }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(16, 32, 50, 0.72);
+      backdrop-filter: blur(5px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 20;
+    }
+    .card {
+      background: #ffffff;
+      border: 3px solid #2b4c6f;
+      border-radius: 24px;
+      padding: 22px 20px;
+      max-width: 360px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      color: #16293d;
+    }
+    .card h1 {
+      font-size: 24px;
+      margin-bottom: 10px;
+      color: #d63031;
+    }
+    .rules-list {
+      text-align: left;
+      font-size: 14px;
+      line-height: 1.45;
+      margin: 12px 0 18px;
+      background: #f2f7fc;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid #d0e1f2;
+    }
+    .rules-list p {
+      margin-bottom: 6px;
+    }
+    .rules-list p:last-child {
+      margin-bottom: 0;
+    }
+    .btn {
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 14px;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      background: linear-gradient(180deg, #2ecc71, #27ae60);
+      color: #fff;
+      box-shadow: 0 4px 0 #1e8449;
+      margin-top: 6px;
+    }
+    .btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #1e8449;
+    }
+    .btn-secondary {
+      background: linear-gradient(180deg, #54a0ff, #2e86de);
+      box-shadow: 0 4px 0 #1b4f72;
+      margin-top: 10px;
+    }
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-wrap">
+    <canvas id="canvas"></canvas>
+
+    <!-- Верхний интерфейс -->
+    <div class="hud">
+      <div class="hud-group">
+        <div class="pill">🏆 <span id="score-val">0</span> / 5000</div>
+        <div class="pill" style="padding: 6px 10px;">
+          <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+        </div>
+      </div>
+      <div class="hud-group">
+        <button class="icon-btn" id="sound-btn" title="Звук">🔊</button>
+        <button class="icon-btn" id="fs-btn" title="На весь экран">⛶</button>
+      </div>
+    </div>
+
+    <!-- Стартовое окно правил -->
+    <div class="overlay" id="rules-overlay">
+      <div class="card">
+        <h1>🎿 Колбасный слалом</h1>
+        <div class="rules-list">
+          <p>👈👉 <b>Свайпай</b> или жми по бокам экрана, чтобы рулить на лыжах.</p>
+          <p>🍞 <b>Хлеб:</b> +10 очков &nbsp;|&nbsp; 🧀 <b>Сыр:</b> +25 очков</p>
+          <p>🥓 <b>Салями:</b> +50 очков</p>
+          <p>🌲 Объезжай ёлки в лесу и собери <b>5 000 очков</b> для вкусного привала!</p>
+        </div>
+        <button class="btn" id="start-btn">Погнали! (Пропустить)</button>
+      </div>
+    </div>
+
+    <!-- Экран поражения / рестарта -->
+    <div class="overlay hidden" id="gameover-overlay">
+      <div class="card">
+        <h1 id="end-title">Упс, врезался в ёлку!</h1>
+        <p id="end-desc" style="font-size: 15px; margin: 10px 0 16px;">Собрано очков: <b id="final-score">0</b></p>
+        <button class="btn" id="restart-btn">Скатиться ещё раз</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Инициализация Telegram Web App ---
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.disableVerticalSwipes) {
+        tg.disableVerticalSwipes();
+      }
+    }
+
+    // --- Звуковой движок (Web Audio API без внешних файлов) ---
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, type, duration, vol = 0.15, slideFreq = null) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        if (slideFreq) {
+          osc.frequency.exponentialRampToValueAtTime(slideFreq, audioCtx.currentTime + duration);
+        }
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playPickupSound(points) {
+      if (points === 50) {
+        playTone(523.25, 'sine', 0.12, 0.18, 783.99);
+        setTimeout(() => playTone(783.99, 'triangle', 0.18, 0.18, 1046.5), 80);
+      } else if (points === 25) {
+        playTone(440, 'sine', 0.14, 0.15, 659.25);
+      } else {
+        playTone(349.23, 'sine', 0.12, 0.14, 493.88);
+      }
+    }
+
+    function playCrashSound() {
+      playTone(150, 'sawtooth', 0.35, 0.22, 45);
+    }
+
+    function playPolePushSound() {
+      playTone(220, 'triangle', 0.08, 0.06, 120);
+    }
+
+    function playWinFanfare() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, i) => {
+        setTimeout(() => playTone(n, 'triangle', 0.25, 0.2), i * 130);
+      });
+    }
+
+    // --- Основные переменные игры ---
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const scoreEl = document.getElementById('score-val');
+    const progressFill = document.getElementById('progress-fill');
+    const rulesOverlay = document.getElementById('rules-overlay');
+    const gameoverOverlay = document.getElementById('gameover-overlay');
+    const startBtn = document.getElementById('start-btn');
+    const restartBtn = document.getElementById('restart-btn');
+    const soundBtn = document.getElementById('sound-btn');
+    const fsBtn = document.getElementById('fs-btn');
+
+    let W = 0, H = 0, dpr = 1;
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const TARGET_SCORE = 5000;
+    let state = 'rules'; // rules | playing | victory | gameover
+    let score = 0;
+    let distance = 0;
+    let baseSpeed = 340;
+    let speed = baseSpeed;
+
+    // Игрок (снеговик на лыжах)
+    const player = {
+      x: 0, // смещение относительно центра трассы (-1 .. 1)
+      vx: 0,
+      tilt: 0,
+      lookBackTimer: 0,
+      speechText: '',
+      speechTimer: 0,
+      poleAnim: 0,
+      breathTimer: 0,
+      invuln: 0
+    };
+
+    const praisePhrases = [
+      'О, салями пошла!',
+      'Вот это вираж!',
+      'Красота какая!',
+      'На бутерброд хватит!',
+      'Жми, чемпион!'
+    ];
+    const scoldPhrases = [
+      'Осторожнее, я ж растаю!',
+      'Куда рулишь?!',
+      'Чуть ветки не сломал!',
+      'Смотри на трассу!'
+    ];
+
+    let items = [];
+    let particles = [];
+    let snowPatch = [];
+    let victoryTimer = 0;
+    let biteCount = 0;
+
+    // Генерация снежных бугорков на полотне трассы
+    for (let i = 0; i < 45; i++) {
+      snowPatch.push({
+        z: Math.random(),
+        u: (Math.random() - 0.5) * 1.8,
+        r: 4 + Math.random() * 10
