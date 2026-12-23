@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Колбасный слалом</title>
-<script src="https://telegram.org"></script>
-а  <style>
+  <script src="https://telegram.org"></script>
+  <style>
     * {
       box-sizing: border-box;
       margin: 0;
@@ -470,18 +470,8 @@ var scoldPhrases = new Array(
 );
 var items = new Array();
 var particles = new Array();
-    var fgSnow = new Array();
-    for (var sf = 0; sf < 55; sf++) {
-      fgSnow.push({
-        x: Math.random() * 1200,
-        y: Math.random() * 1200,
-        r: 1.5 + Math.random() * 3.8,
-        vy: 55 + Math.random() * 95,
-        vx: -15 + Math.random() * 30,
-        phase: Math.random() * Math.PI * 2,
-        alpha: 0.45 + Math.random() * 0.5
-      });
-    }
+var snowPatch = new Array();
+var fgSnow = new Array();
 var victoryTimer = 0;
 var biteCount = 0;
 for (var i = 0; i < 45; i++) {
@@ -489,6 +479,17 @@ snowPatch.push({
 z: Math.random(),
 u: (Math.random() - 0.5) * 1.8,
 r: 4 + Math.random() * 10
+});
+}
+for (var sf = 0; sf < 55; sf++) {
+fgSnow.push({
+x: Math.random() * 1200,
+y: Math.random() * 1200,
+r: 1.5 + Math.random() * 3.8,
+vy: 55 + Math.random() * 95,
+vx: -15 + Math.random() * 30,
+phase: Math.random() * Math.PI * 2,
+alpha: 0.45 + Math.random() * 0.5
 });
 }
 function formatNumber(num) {
@@ -658,7 +659,7 @@ maxLife: 0.85
 function shareGameResult() {
 var gameUrl = window.location.href;
 var msg = 'Я набрал ' + formatNumber(score) + ' очков в игре «Колбасный слалом»! Попробуй обогнать снеговика на лыжах:';
-var shareLink = 'https://t.me' + encodeURIComponent(gameUrl) + '&text=' + encodeURIComponent(msg);
+var shareLink = 't.me' + encodeURIComponent(gameUrl) + '&text=' + encodeURIComponent(msg);
 if (tg && tg.openTelegramLink) {
 tg.openTelegramLink(shareLink);
 } else {
@@ -815,118 +816,97 @@ ctx.ellipse(p.x, p.y, sp.r * p.scale * 1.6, sp.r * p.scale * 0.45, 0, 0, Math.PI
 ctx.fill();
 });
 }
-    function drawTree(x, y, scale, type) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(scale, scale);
-
-      // Мягкая тень на снегу
-      ctx.fillStyle = 'rgba(35, 65, 105, 0.22)';
-      ctx.beginPath();
-      ctx.ellipse(10, 2, 30, 8, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      if (type === 'birch') {
-        // Объёмная заснеженная берёза
-        var trunkGrad = ctx.createLinearGradient(-5, 0, 5, 0);
-        trunkGrad.addColorStop(0, '#dfe6e9');
-        trunkGrad.addColorStop(1, '#ffffff');
-        ctx.fillStyle = trunkGrad;
-        ctx.beginPath();
-        ctx.moveTo(-5, 0);
-        ctx.lineTo(-3, -78);
-        ctx.lineTo(3, -78);
-        ctx.lineTo(5, 0);
-        ctx.closePath();
-        ctx.fill();
-
-        // Чёрные отметки на коре
-        ctx.fillStyle = '#2d3436';
-        ctx.fillRect(-4, -64, 5, 3);
-        ctx.fillRect(0, -48, 4, 3);
-        ctx.fillRect(-4, -30, 5, 3.5);
-        ctx.fillRect(0, -15, 4, 2.5);
-
-        // Пышная крона в инее
-        ctx.fillStyle = '#b8d4ec';
-        ctx.beginPath();
-        ctx.arc(2, -74, 25, 0, Math.PI * 2);
-        ctx.arc(-15, -62, 18, 0, Math.PI * 2);
-        ctx.arc(17, -62, 18, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#e6f2fc';
-        ctx.beginPath();
-        ctx.arc(-2, -79, 23, 0, Math.PI * 2);
-        ctx.arc(-16, -66, 16, 0, Math.PI * 2);
-        ctx.arc(14, -66, 16, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        // Ствол с объёмом
-        var woodGrad = ctx.createLinearGradient(-6, 0, 6, 0);
-        woodGrad.addColorStop(0, '#4a3228');
-        woodGrad.addColorStop(1, '#795548');
-        ctx.fillStyle = woodGrad;
-        ctx.fillRect(-6, -20, 12, 20);
-
-        var darkGreen = type === 'pine' ? '#145232' : '#11472b';
-        var midGreen = type === 'pine' ? '#1e7a4a' : '#196b40';
-        var lightGreen = type === 'pine' ? '#28965d' : '#228752';
-
-        // 4 пышных яруса с изогнутыми пушистыми лапами
-        for (var tier = 0; tier < 4; tier++) {
-          var w = 38 - tier * 6.5;
-          var base = -14 - tier * 17;
-          var top = base - 28;
-
-          // Тёмная нижняя юбка яруса (объём)
-          ctx.fillStyle = darkGreen;
-          ctx.beginPath();
-          ctx.moveTo(0, top);
-          ctx.quadraticCurveTo(-w * 0.65, base - 4, -w, base + 3);
-          ctx.quadraticCurveTo(-w * 0.4, base + 7, 0, base + 2);
-          ctx.quadraticCurveTo(w * 0.4, base + 7, w, base + 3);
-          ctx.quadraticCurveTo(w * 0.65, base - 4, 0, top);
-          ctx.closePath();
-          ctx.fill();
-
-          // Основная хвоя с градиентом
-          var greenGrad = ctx.createLinearGradient(-w, top, w, base);
-          greenGrad.addColorStop(0, lightGreen);
-          greenGrad.addColorStop(1, midGreen);
-          ctx.fillStyle = greenGrad;
-          ctx.beginPath();
-          ctx.moveTo(0, top);
-          ctx.quadraticCurveTo(-w * 0.6, base - 6, -w + 2, base);
-          ctx.quadraticCurveTo(-w * 0.35, base + 4, 0, base - 1);
-          ctx.quadraticCurveTo(w * 0.35, base + 4, w - 2, base);
-          ctx.quadraticCurveTo(w * 0.6, base - 6, 0, top);
-          ctx.closePath();
-          ctx.fill();
-
-          // Голубоватая тень под снежной шапкой
-          ctx.fillStyle = '#c5dff5';
-          ctx.beginPath();
-          ctx.moveTo(0, top);
-          ctx.lineTo(-w * 0.52, top + 14);
-          ctx.quadraticCurveTo(-w * 0.25, top + 17, 0, top + 12);
-          ctx.quadraticCurveTo(w * 0.25, top + 17, w * 0.52, top + 14);
-          ctx.closePath();
-          ctx.fill();
-
-          // Белая пушистая снежная шапка на лапах
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.moveTo(0, top);
-          ctx.lineTo(-w * 0.48, top + 11);
-          ctx.quadraticCurveTo(-w * 0.22, top + 14, 0, top + 9);
-          ctx.quadraticCurveTo(w * 0.22, top + 14, w * 0.48, top + 11);
-          ctx.closePath();
-          ctx.fill();
-        }
-      }
-      ctx.restore();
-    }
+function drawTree(x, y, scale, type) {
+ctx.save();
+ctx.translate(x, y);
+ctx.scale(scale, scale);
+ctx.fillStyle = 'rgba(35, 65, 105, 0.22)';
+ctx.beginPath();
+ctx.ellipse(10, 2, 30, 8, 0, 0, Math.PI * 2);
+ctx.fill();
+if (type === 'birch') {
+var trunkGrad = ctx.createLinearGradient(-5, 0, 5, 0);
+trunkGrad.addColorStop(0, '#dfe6e9');
+trunkGrad.addColorStop(1, '#ffffff');
+ctx.fillStyle = trunkGrad;
+ctx.beginPath();
+ctx.moveTo(-5, 0);
+ctx.lineTo(-3, -78);
+ctx.lineTo(3, -78);
+ctx.lineTo(5, 0);
+ctx.closePath();
+ctx.fill();
+ctx.fillStyle = '#2d3436';
+ctx.fillRect(-4, -64, 5, 3);
+ctx.fillRect(0, -48, 4, 3);
+ctx.fillRect(-4, -30, 5, 3.5);
+ctx.fillRect(0, -15, 4, 2.5);
+ctx.fillStyle = '#b8d4ec';
+ctx.beginPath();
+ctx.arc(2, -74, 25, 0, Math.PI * 2);
+ctx.arc(-15, -62, 18, 0, Math.PI * 2);
+ctx.arc(17, -62, 18, 0, Math.PI * 2);
+ctx.fill();
+ctx.fillStyle = '#e6f2fc';
+ctx.beginPath();
+ctx.arc(-2, -79, 23, 0, Math.PI * 2);
+ctx.arc(-16, -66, 16, 0, Math.PI * 2);
+ctx.arc(14, -66, 16, 0, Math.PI * 2);
+ctx.fill();
+} else {
+var woodGrad = ctx.createLinearGradient(-6, 0, 6, 0);
+woodGrad.addColorStop(0, '#4a3228');
+woodGrad.addColorStop(1, '#795548');
+ctx.fillStyle = woodGrad;
+ctx.fillRect(-6, -20, 12, 20);
+var darkGreen = type === 'pine' ? '#145232' : '#11472b';
+var midGreen = type === 'pine' ? '#1e7a4a' : '#196b40';
+var lightGreen = type === 'pine' ? '#28965d' : '#228752';
+for (var tier = 0; tier < 4; tier++) {
+var w = 38 - tier * 6.5;
+var base = -14 - tier * 17;
+var top = base - 28;
+ctx.fillStyle = darkGreen;
+ctx.beginPath();
+ctx.moveTo(0, top);
+ctx.quadraticCurveTo(-w * 0.65, base - 4, -w, base + 3);
+ctx.quadraticCurveTo(-w * 0.4, base + 7, 0, base + 2);
+ctx.quadraticCurveTo(w * 0.4, base + 7, w, base + 3);
+ctx.quadraticCurveTo(w * 0.65, base - 4, 0, top);
+ctx.closePath();
+ctx.fill();
+var greenGrad = ctx.createLinearGradient(-w, top, w, base);
+greenGrad.addColorStop(0, lightGreen);
+greenGrad.addColorStop(1, midGreen);
+ctx.fillStyle = greenGrad;
+ctx.beginPath();
+ctx.moveTo(0, top);
+ctx.quadraticCurveTo(-w * 0.6, base - 6, -w + 2, base);
+ctx.quadraticCurveTo(-w * 0.35, base + 4, 0, base - 1);
+ctx.quadraticCurveTo(w * 0.35, base + 4, w - 2, base);
+ctx.quadraticCurveTo(w * 0.6, base - 6, 0, top);
+ctx.closePath();
+ctx.fill();
+ctx.fillStyle = '#c5dff5';
+ctx.beginPath();
+ctx.moveTo(0, top);
+ctx.lineTo(-w * 0.52, top + 14);
+ctx.quadraticCurveTo(-w * 0.25, top + 17, 0, top + 12);
+ctx.quadraticCurveTo(w * 0.25, top + 17, w * 0.52, top + 14);
+ctx.closePath();
+ctx.fill();
+ctx.fillStyle = '#ffffff';
+ctx.beginPath();
+ctx.moveTo(0, top);
+ctx.lineTo(-w * 0.48, top + 11);
+ctx.quadraticCurveTo(-w * 0.22, top + 14, 0, top + 9);
+ctx.quadraticCurveTo(w * 0.22, top + 14, w * 0.48, top + 11);
+ctx.closePath();
+ctx.fill();
+}
+}
+ctx.restore();
+}
 function drawFlag(x, y, scale, color) {
 ctx.save();
 ctx.translate(x, y);
@@ -946,192 +926,153 @@ ctx.closePath();
 ctx.fill();
 ctx.restore();
 }
-        function drawFood(item, x, y, scale) {
-      var bob = Math.sin(item.spin) * 5;
-      var s = scale * 1.35; // Делаем еду крупнее и заметнее на снегу
-
-      // Тень на снегу
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(s, s);
-      var shadowScale = 1 - bob * 0.025;
-      ctx.fillStyle = 'rgba(25, 55, 90, 0.24)';
-      ctx.beginPath();
-      ctx.ellipse(0, 3, 18 * shadowScale, 5.5 * shadowScale, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-
-      // Парящий предмет
-      ctx.save();
-      ctx.translate(x, y + (-18 + bob) * s);
-      ctx.scale(s, s);
-
-      // Мягкая подсветка под предметом
-      var glow = ctx.createRadialGradient(0, 0, 3, 0, 0, 26);
-      if (comboTimer > 0) {
-        glow.addColorStop(0, 'rgba(255, 110, 64, 0.55)');
-        glow.addColorStop(1, 'rgba(255, 110, 64, 0)');
-      } else {
-        glow.addColorStop(0, 'rgba(255, 220, 80, 0.45)');
-        glow.addColorStop(1, 'rgba(255, 220, 80, 0)');
-      }
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(0, 0, 26, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.lineJoin = 'round';
-      ctx.lineCap = 'round';
-
-      if (item.foodType === 'bread') {
-        // --- КЛАССИЧЕСКИЙ ЛОМОТЬ ТОСТОВОГО ХЛЕБА ---
-        // Функция контура ломтя хлеба (пышная верхушка + трапеция снизу)
-        function traceBreadPath(offsetY) {
-          ctx.beginPath();
-          ctx.moveTo(-12, 13 + offsetY);
-          ctx.lineTo(-14, -2 + offsetY);
-          ctx.bezierCurveTo(-19, -5 + offsetY, -18, -16 + offsetY, 0, -16 + offsetY);
-          ctx.bezierCurveTo(18, -16 + offsetY, 19, -5 + offsetY, 14, -2 + offsetY);
-          ctx.lineTo(12, 13 + offsetY);
-          ctx.closePath();
-        }
-
-        // 1. Задняя 3D-толщина корочки
-        traceBreadPath(4);
-        ctx.fillStyle = '#5c2d0c';
-        ctx.fill();
-        ctx.strokeStyle = '#3b1a04';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        // 2. Передняя корочка
-        traceBreadPath(0);
-        ctx.fillStyle = '#9c521b';
-        ctx.fill();
-        ctx.strokeStyle = '#3b1a04';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        // 3. Светлый мягкий мякиш внутри
-        var crumbGrad = ctx.createLinearGradient(0, -12, 0, 10);
-        crumbGrad.addColorStop(0, '#fff0c2');
-        crumbGrad.addColorStop(1, '#e8be74');
-        ctx.fillStyle = crumbGrad;
-        ctx.beginPath();
-        ctx.moveTo(-9, 10);
-        ctx.lineTo(-11, -3);
-        ctx.bezierCurveTo(-14, -5 + 0, -13, -12, 0, -12);
-        ctx.bezierCurveTo(13, -12, 14, -5, 11, -3);
-        ctx.lineTo(9, 10);
-        ctx.closePath();
-        ctx.fill();
-
-        // Поры мякиша
-        ctx.fillStyle = 'rgba(156, 82, 27, 0.32)';
-        ctx.beginPath();
-        ctx.arc(-4, -3, 1.3, 0, Math.PI * 2);
-        ctx.arc(5, -1, 1.1, 0, Math.PI * 2);
-        ctx.arc(-2, 4, 1.4, 0, Math.PI * 2);
-        ctx.arc(4, 5, 1.0, 0, Math.PI * 2);
-        ctx.fill();
-
-      } else if (item.foodType === 'cheese') {
-        // --- 3D-КЛИН СЫРА (КАК В МУЛЬТИКАХ) ---
-        // Боковая грань (толщина)
-        ctx.fillStyle = '#e09f00';
-        ctx.strokeStyle = '#4a2e00';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(-17, 1);
-        ctx.lineTo(17, 6);
-        ctx.lineTo(17, 15);
-        ctx.lineTo(-17, 9);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Верхняя треугольная грань
-        var cheeseTop = ctx.createLinearGradient(-15, -14, 17, 6);
-        cheeseTop.addColorStop(0, '#ffea54');
-        cheeseTop.addColorStop(1, '#ffc107');
-        ctx.fillStyle = cheeseTop;
-        ctx.beginPath();
-        ctx.moveTo(-17, 1);
-        ctx.lineTo(17, 6);
-        ctx.lineTo(4, -14);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Дырки на верхней грани
-        ctx.fillStyle = '#d99300';
-        ctx.beginPath();
-        ctx.ellipse(-2, -1, 3.2, 2.2, 0.15, 0, Math.PI * 2);
-        ctx.ellipse(6, 0, 2.3, 1.6, 0.1, 0, Math.PI * 2);
-        ctx.ellipse(2, -7, 2.1, 1.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Дырки на переднем срезе
-        ctx.fillStyle = '#b37400';
-        ctx.beginPath();
-        ctx.arc(-7, 6.5, 2.6, 0, Math.PI * 2);
-        ctx.arc(7, 9.5, 2.4, 0, Math.PI * 2);
-        ctx.arc(0, 10.5, 1.7, 0, Math.PI * 2);
-        ctx.fill();
-
-      } else {
-        // --- ТОЛСТЫЙ 3D-КРУЖОЧЕК САЛЯМИ ---
-        ctx.strokeStyle = '#3d0c08';
-        ctx.lineWidth = 2;
-
-        // 1. Нижняя/боковая стенка колбасы (3D-толщина шайбы)
-        ctx.fillStyle = '#7a1c14';
-        ctx.beginPath();
-        ctx.ellipse(0, 4.5, 17, 12, 0.1, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        // 2. Белая оболочка по краю верхнего среза
-        ctx.fillStyle = '#fff0eb';
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 17, 12, 0.1, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        // 3. Сочный мясной срез
-        var meatGrad = ctx.createRadialGradient(-4, -3, 2, 0, 0, 16);
-        meatGrad.addColorStop(0, '#d93829');
-        meatGrad.addColorStop(1, '#8f1d14');
-        ctx.fillStyle = meatGrad;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 15, 10.2, 0.1, 0, Math.PI * 2);
-        ctx.fill();
-
-        // 4. Крупные кусочки шпика
-        ctx.fillStyle = '#ffeae6';
-        var fat = [
-          { x: -6, y: -2.5, rx: 2.8, ry: 1.8, a: 0.3 },
-          { x: 5, y: -3.5, rx: 2.4, ry: 1.6, a: -0.2 },
-          { x: -2, y: 3.5, rx: 3.0, ry: 1.9, a: 0.1 },
-          { x: 6.5, y: 2.5, rx: 2.2, ry: 1.5, a: 0.5 },
-          { x: 0, y: -0.5, rx: 1.8, ry: 1.3, a: -0.4 },
-          { x: -9, y: 2, rx: 1.7, ry: 1.2, a: 0.2 }
-        ];
-        fat.forEach(function(f) {
-          ctx.beginPath();
-          ctx.ellipse(f.x, f.y, f.rx, f.ry, f.a, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-        // 5. Глянцевый блик
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 11.5, 7.5, 0.1, Math.PI * 1.1, Math.PI * 1.65);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
+function traceBreadPath(offsetY) {
+ctx.beginPath();
+ctx.moveTo(-12, 13 + offsetY);
+ctx.lineTo(-14, -2 + offsetY);
+ctx.bezierCurveTo(-19, -5 + offsetY, -18, -16 + offsetY, 0, -16 + offsetY);
+ctx.bezierCurveTo(18, -16 + offsetY, 19, -5 + offsetY, 14, -2 + offsetY);
+ctx.lineTo(12, 13 + offsetY);
+ctx.closePath();
+}
+function drawFood(item, x, y, scale) {
+var bob = Math.sin(item.spin) * 5;
+var s = scale * 1.35;
+ctx.save();
+ctx.translate(x, y);
+ctx.scale(s, s);
+var shadowScale = 1 - bob * 0.025;
+ctx.fillStyle = 'rgba(25, 55, 90, 0.24)';
+ctx.beginPath();
+ctx.ellipse(0, 3, 18 * shadowScale, 5.5 * shadowScale, 0, 0, Math.PI * 2);
+ctx.fill();
+ctx.restore();
+ctx.save();
+ctx.translate(x, y + (-18 + bob) * s);
+ctx.scale(s, s);
+var glow = ctx.createRadialGradient(0, 0, 3, 0, 0, 26);
+if (comboTimer > 0) {
+glow.addColorStop(0, 'rgba(255, 110, 64, 0.55)');
+glow.addColorStop(1, 'rgba(255, 110, 64, 0)');
+} else {
+glow.addColorStop(0, 'rgba(255, 220, 80, 0.45)');
+glow.addColorStop(1, 'rgba(255, 220, 80, 0)');
+}
+ctx.fillStyle = glow;
+ctx.beginPath();
+ctx.arc(0, 0, 26, 0, Math.PI * 2);
+ctx.fill();
+ctx.lineJoin = 'round';
+ctx.lineCap = 'round';
+if (item.foodType === 'bread') {
+traceBreadPath(4);
+ctx.fillStyle = '#5c2d0c';
+ctx.fill();
+ctx.strokeStyle = '#3b1a04';
+ctx.lineWidth = 2;
+ctx.stroke();
+traceBreadPath(0);
+ctx.fillStyle = '#9c521b';
+ctx.fill();
+ctx.strokeStyle = '#3b1a04';
+ctx.lineWidth = 2;
+ctx.stroke();
+var crumbGrad = ctx.createLinearGradient(0, -12, 0, 10);
+crumbGrad.addColorStop(0, '#fff0c2');
+crumbGrad.addColorStop(1, '#e8be74');
+ctx.fillStyle = crumbGrad;
+ctx.beginPath();
+ctx.moveTo(-9, 10);
+ctx.lineTo(-11, -3);
+ctx.bezierCurveTo(-14, -5, -13, -12, 0, -12);
+ctx.bezierCurveTo(13, -12, 14, -5, 11, -3);
+ctx.lineTo(9, 10);
+ctx.closePath();
+ctx.fill();
+ctx.fillStyle = 'rgba(156, 82, 27, 0.32)';
+ctx.beginPath();
+ctx.arc(-4, -3, 1.3, 0, Math.PI * 2);
+ctx.arc(5, -1, 1.1, 0, Math.PI * 2);
+ctx.arc(-2, 4, 1.4, 0, Math.PI * 2);
+ctx.arc(4, 5, 1.0, 0, Math.PI * 2);
+ctx.fill();
+} else if (item.foodType === 'cheese') {
+ctx.fillStyle = '#e09f00';
+ctx.strokeStyle = '#4a2e00';
+ctx.lineWidth = 2;
+ctx.beginPath();
+ctx.moveTo(-17, 1);
+ctx.lineTo(17, 6);
+ctx.lineTo(17, 15);
+ctx.lineTo(-17, 9);
+ctx.closePath();
+ctx.fill();
+ctx.stroke();
+var cheeseTop = ctx.createLinearGradient(-15, -14, 17, 6);
+cheeseTop.addColorStop(0, '#ffea54');
+cheeseTop.addColorStop(1, '#ffc107');
+ctx.fillStyle = cheeseTop;
+ctx.beginPath();
+ctx.moveTo(-17, 1);
+ctx.lineTo(17, 6);
+ctx.lineTo(4, -14);
+ctx.closePath();
+ctx.fill();
+ctx.stroke();
+ctx.fillStyle = '#d99300';
+ctx.beginPath();
+ctx.ellipse(-2, -1, 3.2, 2.2, 0.15, 0, Math.PI * 2);
+ctx.ellipse(6, 0, 2.3, 1.6, 0.1, 0, Math.PI * 2);
+ctx.ellipse(2, -7, 2.1, 1.5, 0, 0, Math.PI * 2);
+ctx.fill();
+ctx.fillStyle = '#b37400';
+ctx.beginPath();
+ctx.arc(-7, 6.5, 2.6, 0, Math.PI * 2);
+ctx.arc(7, 9.5, 2.4, 0, Math.PI * 2);
+ctx.arc(0, 10.5, 1.7, 0, Math.PI * 2);
+ctx.fill();
+} else {
+ctx.strokeStyle = '#3d0c08';
+ctx.lineWidth = 2;
+ctx.fillStyle = '#7a1c14';
+ctx.beginPath();
+ctx.ellipse(0, 4.5, 17, 12, 0.1, 0, Math.PI * 2);
+ctx.fill();
+ctx.stroke();
+ctx.fillStyle = '#fff0eb';
+ctx.beginPath();
+ctx.ellipse(0, 0, 17, 12, 0.1, 0, Math.PI * 2);
+ctx.fill();
+ctx.stroke();
+var meatGrad = ctx.createRadialGradient(-4, -3, 2, 0, 0, 16);
+meatGrad.addColorStop(0, '#d93829');
+meatGrad.addColorStop(1, '#8f1d14');
+ctx.fillStyle = meatGrad;
+ctx.beginPath();
+ctx.ellipse(0, 0, 15, 10.2, 0.1, 0, Math.PI * 2);
+ctx.fill();
+ctx.fillStyle = '#ffeae6';
+var fat = new Array(
+{ x: -6, y: -2.5, rx: 2.8, ry: 1.8, a: 0.3 },
+{ x: 5, y: -3.5, rx: 2.4, ry: 1.6, a: -0.2 },
+{ x: -2, y: 3.5, rx: 3.0, ry: 1.9, a: 0.1 },
+{ x: 6.5, y: 2.5, rx: 2.2, ry: 1.5, a: 0.5 },
+{ x: 0, y: -0.5, rx: 1.8, ry: 1.3, a: -0.4 },
+{ x: -9, y: 2, rx: 1.7, ry: 1.2, a: 0.2 }
+);
+fat.forEach(function(f) {
+ctx.beginPath();
+ctx.ellipse(f.x, f.y, f.rx, f.ry, f.a, 0, Math.PI * 2);
+ctx.fill();
+});
+ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+ctx.lineWidth = 1.8;
+ctx.beginPath();
+ctx.ellipse(0, 0, 11.5, 7.5, 0.1, Math.PI * 1.1, Math.PI * 1.65);
+ctx.stroke();
+}
+ctx.restore();
+}
 function drawSnowmanSkier(x, y, scale) {
 ctx.save();
 ctx.translate(x, y);
@@ -1463,28 +1404,7 @@ function loop(now) {
 var dt = Math.min((now - lastTime) / 1000, 0.05);
 lastTime = now;
 if (state === 'paused') {
-requestAnimationFrame(loop);      
- // Снежинки на переднем плане
-      fgSnow.forEach(function(fl) {
-        var speedMult = (state === 'playing') ? 1.5 : 0.7;
-        fl.y += fl.vy * speedMult * dt;
-        fl.phase += dt * 2.2;
-        fl.x += (fl.vx + Math.sin(fl.phase) * 28 - steerInput * 35) * dt;
-
-        if (fl.y > H + 10) {
-          fl.y = -10;
-          fl.x = Math.random() * W;
-        }
-        if (fl.x < -10) fl.x = W + 10;
-        if (fl.x > W + 10) fl.x = -10;
-
-        ctx.save();
-        ctx.fillStyle = 'rgba(255, 255, 255, ' + fl.alpha + ')';
-        ctx.beginPath();
-        ctx.arc(fl.x, fl.y, fl.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      });
+requestAnimationFrame(loop);
 return;
 }
 if (state === 'victory') {
@@ -1664,10 +1584,25 @@ ctx.fill();
 }
 ctx.restore();
 });
+fgSnow.forEach(function(fl) {
+var speedMult = (state === 'playing') ? 1.5 : 0.7;
+fl.y += fl.vy * speedMult * dt;
+fl.phase += dt * 2.2;
+fl.x += (fl.vx + Math.sin(fl.phase) * 28 - steerInput * 35) * dt;
+if (fl.y > H + 10) {
+fl.y = -10;
+fl.x = Math.random() * W;
+}
+if (fl.x < -10) fl.x = W + 10;
+if (fl.x > W + 10) fl.x = -10;
+ctx.save();
+ctx.fillStyle = 'rgba(255, 255, 255, ' + fl.alpha + ')';
+ctx.beginPath();
+ctx.arc(fl.x, fl.y, fl.r, 0, Math.PI * 2);
+ctx.fill();
+ctx.restore();
+});
 requestAnimationFrame(loop);
 }
 prepareScene();
 requestAnimationFrame(loop);
-  </script>
-</body>
-</html>
