@@ -470,7 +470,18 @@ var scoldPhrases = new Array(
 );
 var items = new Array();
 var particles = new Array();
-var snowPatch = new Array();
+    var fgSnow = new Array();
+    for (var sf = 0; sf < 55; sf++) {
+      fgSnow.push({
+        x: Math.random() * 1200,
+        y: Math.random() * 1200,
+        r: 1.5 + Math.random() * 3.8,
+        vy: 55 + Math.random() * 95,
+        vx: -15 + Math.random() * 30,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.45 + Math.random() * 0.5
+      });
+    }
 var victoryTimer = 0;
 var biteCount = 0;
 for (var i = 0; i < 45; i++) {
@@ -1501,7 +1512,28 @@ function loop(now) {
 var dt = Math.min((now - lastTime) / 1000, 0.05);
 lastTime = now;
 if (state === 'paused') {
-requestAnimationFrame(loop);
+requestAnimationFrame(loop);      
+ // Снежинки на переднем плане
+      fgSnow.forEach(function(fl) {
+        var speedMult = (state === 'playing') ? 1.5 : 0.7;
+        fl.y += fl.vy * speedMult * dt;
+        fl.phase += dt * 2.2;
+        fl.x += (fl.vx + Math.sin(fl.phase) * 28 - steerInput * 35) * dt;
+
+        if (fl.y > H + 10) {
+          fl.y = -10;
+          fl.x = Math.random() * W;
+        }
+        if (fl.x < -10) fl.x = W + 10;
+        if (fl.x > W + 10) fl.x = -10;
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 255, 255, ' + fl.alpha + ')';
+        ctx.beginPath();
+        ctx.arc(fl.x, fl.y, fl.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
 return;
 }
 if (state === 'victory') {
