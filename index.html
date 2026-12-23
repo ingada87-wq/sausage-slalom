@@ -820,158 +820,109 @@ ctx.fill();
       ctx.translate(x, y);
       ctx.scale(scale, scale);
 
-      // 1. Мягкая падающая тень на снегу (уходит вправо-назад от солнца)
-      var shadowGrad = ctx.createRadialGradient(14, 2, 4, 14, 2, 36);
-      shadowGrad.addColorStop(0, 'rgba(28, 62, 102, 0.32)');
-      shadowGrad.addColorStop(1, 'rgba(28, 62, 102, 0)');
-      ctx.fillStyle = shadowGrad;
+      // Мягкая тень на снегу
+      ctx.fillStyle = 'rgba(35, 65, 105, 0.22)';
       ctx.beginPath();
-      ctx.ellipse(14, 2, 36, 9, 0.12, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Небольшой снежный сугроб у самых корней
-      ctx.fillStyle = '#e3f0fc';
-      ctx.beginPath();
-      ctx.ellipse(0, 1, 14, 4.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(10, 2, 30, 8, 0, 0, Math.PI * 2);
       ctx.fill();
 
       if (type === 'birch') {
-        // --- ОБЪЁМНАЯ ЗАСНЕЖЕННАЯ БЕРЁЗА ИЛИ РЯБИНА ---
-        // Ствол с градиентом объёма
+        // Объёмная заснеженная берёза
         var trunkGrad = ctx.createLinearGradient(-5, 0, 5, 0);
-        trunkGrad.addColorStop(0, '#ffffff');
-        trunkGrad.addColorStop(0.65, '#e2e8f0');
-        trunkGrad.addColorStop(1, '#94a3b8');
+        trunkGrad.addColorStop(0, '#dfe6e9');
+        trunkGrad.addColorStop(1, '#ffffff');
         ctx.fillStyle = trunkGrad;
-        drawRoundRect(-4.5, -78, 9, 79, 3);
+        ctx.beginPath();
+        ctx.moveTo(-5, 0);
+        ctx.lineTo(-3, -78);
+        ctx.lineTo(3, -78);
+        ctx.lineTo(5, 0);
+        ctx.closePath();
         ctx.fill();
 
-        // Берёзовые чечевички и ветки
-        ctx.fillStyle = '#1e293b';
-        ctx.fillRect(-4.5, -62, 5, 2.5);
-        ctx.fillRect(0.5, -46, 4, 2.5);
-        ctx.fillRect(-4.5, -28, 5.5, 3);
-        ctx.fillRect(0, -14, 4.5, 2.5);
+        // Чёрные отметки на коре
+        ctx.fillStyle = '#2d3436';
+        ctx.fillRect(-4, -64, 5, 3);
+        ctx.fillRect(0, -48, 4, 3);
+        ctx.fillRect(-4, -30, 5, 3.5);
+        ctx.fillRect(0, -15, 4, 2.5);
 
-        ctx.strokeStyle = '#cbd5e1';
-        ctx.lineWidth = 2.5;
+        // Пышная крона в инее
+        ctx.fillStyle = '#b8d4ec';
         ctx.beginPath();
-        ctx.moveTo(0, -52);
-        ctx.lineTo(-14, -64);
-        ctx.moveTo(0, -45);
-        ctx.lineTo(14, -58);
-        ctx.stroke();
+        ctx.arc(2, -74, 25, 0, Math.PI * 2);
+        ctx.arc(-15, -62, 18, 0, Math.PI * 2);
+        ctx.arc(17, -62, 18, 0, Math.PI * 2);
+        ctx.fill();
 
-        // Пышная заснеженная крона из нескольких объёмных шапок
-        var puffs = [
-          { x: 14, y: -64, r: 18, c: '#b8d4ee' },
-          { x: 0, y: -74, r: 24, c: '#cde2f5' },
-          { x: -14, y: -64, r: 18, c: '#e3f1fc' },
-          { x: -5, y: -84, r: 19, c: '#ffffff' }
-        ];
-        puffs.forEach(function(pf) {
-          ctx.fillStyle = pf.c;
-          ctx.beginPath();
-          ctx.arc(pf.x, pf.y, pf.r, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-        // Гроздья красной рябины под снегом для яркого акцента
-        ctx.fillStyle = '#e74c3c';
-        var berries = [
-          [-11, -54], [-9, -52], [-13, -52],
-          [10, -55], [12, -53], [8, -53]
-        ];
-        berries.forEach(function(b) {
-          ctx.beginPath();
-          ctx.arc(b[0], b[1], 2.1, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
+        ctx.fillStyle = '#e6f2fc';
+        ctx.beginPath();
+        ctx.arc(-2, -79, 23, 0, Math.PI * 2);
+        ctx.arc(-16, -66, 16, 0, Math.PI * 2);
+        ctx.arc(14, -66, 16, 0, Math.PI * 2);
+        ctx.fill();
       } else {
-        // --- ОБЪЁМНАЯ ПУШИСТАЯ ЕЛЬ ИЛИ СОСНА ---
-        // Рельефный ствол с тенью
+        // Ствол с объёмом
         var woodGrad = ctx.createLinearGradient(-6, 0, 6, 0);
-        woodGrad.addColorStop(0, '#795548');
-        woodGrad.addColorStop(0.6, '#5d4037');
-        woodGrad.addColorStop(1, '#3e2723');
+        woodGrad.addColorStop(0, '#4a3228');
+        woodGrad.addColorStop(1, '#795548');
         ctx.fillStyle = woodGrad;
-        ctx.fillRect(-6, -22, 12, 23);
+        ctx.fillRect(-6, -20, 12, 20);
 
-        // Тень под нижним ярусом лап на стволе
-        ctx.fillStyle = 'rgba(20, 10, 5, 0.45)';
-        ctx.fillRect(-6, -22, 12, 6);
+        var darkGreen = type === 'pine' ? '#145232' : '#11472b';
+        var midGreen = type === 'pine' ? '#1e7a4a' : '#196b40';
+        var lightGreen = type === 'pine' ? '#28965d' : '#228752';
 
-        var isPine = (type === 'pine');
-        var lightGreen = isPine ? '#2ecc71' : '#27ae60';
-        var midGreen = isPine ? '#1e8449' : '#196f3d';
-        var darkGreen = isPine ? '#145a32' : '#0e4b27';
-
-        // 4 пушистых яруса с зубчатыми лапами и разделением на свет/тень
+        // 4 пышных яруса с изогнутыми пушистыми лапами
         for (var tier = 0; tier < 4; tier++) {
           var w = 38 - tier * 6.5;
           var base = -14 - tier * 17;
-          var top = base - 30;
+          var top = base - 28;
 
-          // Тёмная подложка яруса (глубина хвои)
+          // Тёмная нижняя юбка яруса (объём)
           ctx.fillStyle = darkGreen;
           ctx.beginPath();
-          ctx.moveTo(0, top + 2);
-          ctx.lineTo(-w * 0.92, base + 4);
-          ctx.quadraticCurveTo(0, base + 9, w * 0.92, base + 4);
+          ctx.moveTo(0, top);
+          ctx.quadraticCurveTo(-w * 0.65, base - 4, -w, base + 3);
+          ctx.quadraticCurveTo(-w * 0.4, base + 7, 0, base + 2);
+          ctx.quadraticCurveTo(w * 0.4, base + 7, w, base + 3);
+          ctx.quadraticCurveTo(w * 0.65, base - 4, 0, top);
           ctx.closePath();
           ctx.fill();
 
-          // Левая освещённая половина яруса с пушистыми зубцами
-          ctx.fillStyle = lightGreen;
+          // Основная хвоя с градиентом
+          var greenGrad = ctx.createLinearGradient(-w, top, w, base);
+          greenGrad.addColorStop(0, lightGreen);
+          greenGrad.addColorStop(1, midGreen);
+          ctx.fillStyle = greenGrad;
           ctx.beginPath();
           ctx.moveTo(0, top);
-          ctx.lineTo(-w * 0.55, top + (base - top) * 0.52);
-          ctx.lineTo(-w * 0.35, top + (base - top) * 0.48);
-          ctx.lineTo(-w, base);
-          ctx.quadraticCurveTo(-w * 0.45, base + 5, 0, base + 2);
+          ctx.quadraticCurveTo(-w * 0.6, base - 6, -w + 2, base);
+          ctx.quadraticCurveTo(-w * 0.35, base + 4, 0, base - 1);
+          ctx.quadraticCurveTo(w * 0.35, base + 4, w - 2, base);
+          ctx.quadraticCurveTo(w * 0.6, base - 6, 0, top);
           ctx.closePath();
           ctx.fill();
 
-          // Правая теневая половина яруса
-          ctx.fillStyle = midGreen;
+          // Голубоватая тень под снежной шапкой
+          ctx.fillStyle = '#c5dff5';
           ctx.beginPath();
           ctx.moveTo(0, top);
-          ctx.lineTo(w * 0.55, top + (base - top) * 0.52);
-          ctx.lineTo(w * 0.35, top + (base - top) * 0.48);
-          ctx.lineTo(w, base);
-          ctx.quadraticCurveTo(w * 0.45, base + 5, 0, base + 2);
+          ctx.lineTo(-w * 0.52, top + 14);
+          ctx.quadraticCurveTo(-w * 0.25, top + 17, 0, top + 12);
+          ctx.quadraticCurveTo(w * 0.25, top + 17, w * 0.52, top + 14);
           ctx.closePath();
           ctx.fill();
 
-          // Объёмная снежная шапка на ветках с голубоватой тенью снизу
-          ctx.fillStyle = '#c8e1f7';
-          ctx.beginPath();
-          ctx.moveTo(0, top);
-          ctx.lineTo(-w * 0.52, top + 15);
-          ctx.quadraticCurveTo(-w * 0.22, top + 11, 0, top + 14);
-          ctx.quadraticCurveTo(w * 0.22, top + 11, w * 0.52, top + 15);
-          ctx.closePath();
-          ctx.fill();
-
-          // Ярко-белый верхний слой снега
+          // Белая пушистая снежная шапка на лапах
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
           ctx.moveTo(0, top);
-          ctx.lineTo(-w * 0.48, top + 12.5);
-          ctx.quadraticCurveTo(-w * 0.2, top + 9, 0, top + 11.5);
-          ctx.quadraticCurveTo(w * 0.2, top + 9, w * 0.48, top + 12.5);
+          ctx.lineTo(-w * 0.48, top + 11);
+          ctx.quadraticCurveTo(-w * 0.22, top + 14, 0, top + 9);
+          ctx.quadraticCurveTo(w * 0.22, top + 14, w * 0.48, top + 11);
           ctx.closePath();
           ctx.fill();
-
-          // Маленькие коричневые шишки на нижних ярусах
-          if (tier === 0 || tier === 1) {
-            ctx.fillStyle = '#6d4c41';
-            ctx.beginPath();
-            ctx.ellipse(-w * 0.48, base + 3, 2.2, 3.5, 0.2, 0, Math.PI * 2);
-            ctx.ellipse(w * 0.42, base + 3, 2.2, 3.5, -0.2, 0, Math.PI * 2);
-            ctx.fill();
-          }
         }
       }
       ctx.restore();
@@ -995,188 +946,188 @@ ctx.closePath();
 ctx.fill();
 ctx.restore();
 }
-    function drawFood(item, x, y, scale) {
-      var bob = Math.sin(item.spin) * 4.5;
+        function drawFood(item, x, y, scale) {
+      var bob = Math.sin(item.spin) * 5;
+      var s = scale * 1.35; // Делаем еду крупнее и заметнее на снегу
 
-      // 1. Тень на снегу под парящим кусочком
+      // Тень на снегу
       ctx.save();
       ctx.translate(x, y);
-      ctx.scale(scale, scale);
-      var shadowScale = 1 - bob * 0.03;
-      ctx.fillStyle = 'rgba(25, 55, 90, 0.22)';
+      ctx.scale(s, s);
+      var shadowScale = 1 - bob * 0.025;
+      ctx.fillStyle = 'rgba(25, 55, 90, 0.24)';
       ctx.beginPath();
-      ctx.ellipse(0, 2, 16 * shadowScale, 5 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 3, 18 * shadowScale, 5.5 * shadowScale, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
-      // 2. Сам объект в воздухе
+      // Парящий предмет
       ctx.save();
-      ctx.translate(x, y + (-15 + bob) * scale);
-      ctx.scale(scale, scale);
+      ctx.translate(x, y + (-18 + bob) * s);
+      ctx.scale(s, s);
 
-      // Мягкое золотистое или комбо-свечение
-      var glow = ctx.createRadialGradient(0, 0, 4, 0, 0, 26);
+      // Мягкая подсветка под предметом
+      var glow = ctx.createRadialGradient(0, 0, 3, 0, 0, 26);
       if (comboTimer > 0) {
-        glow.addColorStop(0, 'rgba(255, 120, 80, 0.55)');
-        glow.addColorStop(1, 'rgba(255, 120, 80, 0)');
+        glow.addColorStop(0, 'rgba(255, 110, 64, 0.55)');
+        glow.addColorStop(1, 'rgba(255, 110, 64, 0)');
       } else {
-        glow.addColorStop(0, 'rgba(255, 225, 90, 0.45)');
-        glow.addColorStop(1, 'rgba(255, 225, 90, 0)');
+        glow.addColorStop(0, 'rgba(255, 220, 80, 0.45)');
+        glow.addColorStop(1, 'rgba(255, 220, 80, 0)');
       }
       ctx.fillStyle = glow;
       ctx.beginPath();
       ctx.arc(0, 0, 26, 0, Math.PI * 2);
       ctx.fill();
 
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+
       if (item.foodType === 'bread') {
-        // --- ОБЪЁМНЫЙ ТРЕУГОЛЬНЫЙ ЛОМТИК ХЛЕБА ---
-        // Тёмная 3D-толщина снизу (поджаристая корочка)
-        ctx.fillStyle = '#5c3314';
-        ctx.beginPath();
-        ctx.moveTo(0, -13);
-        ctx.lineTo(-18, 15);
-        ctx.lineTo(18, 15);
-        ctx.closePath();
-        ctx.fill();
+        // --- КЛАССИЧЕСКИЙ ЛОМОТЬ ТОСТОВОГО ХЛЕБА ---
+        // Функция контура ломтя хлеба (пышная верхушка + трапеция снизу)
+        function traceBreadPath(offsetY) {
+          ctx.beginPath();
+          ctx.moveTo(-12, 13 + offsetY);
+          ctx.lineTo(-14, -2 + offsetY);
+          ctx.bezierCurveTo(-19, -5 + offsetY, -18, -16 + offsetY, 0, -16 + offsetY);
+          ctx.bezierCurveTo(18, -16 + offsetY, 19, -5 + offsetY, 14, -2 + offsetY);
+          ctx.lineTo(12, 13 + offsetY);
+          ctx.closePath();
+        }
 
-        // Основная корочка
-        ctx.fillStyle = '#8d5524';
-        ctx.beginPath();
-        ctx.moveTo(0, -17);
-        ctx.lineTo(-18, 11);
-        ctx.lineTo(18, 11);
-        ctx.closePath();
+        // 1. Задняя 3D-толщина корочки
+        traceBreadPath(4);
+        ctx.fillStyle = '#5c2d0c';
         ctx.fill();
+        ctx.strokeStyle = '#3b1a04';
+        ctx.lineWidth = 2;
+        ctx.stroke();
 
-        // Мякиш с градиентом
-        var breadGrad = ctx.createLinearGradient(0, -12, 0, 9);
-        breadGrad.addColorStop(0, '#f7d59c');
-        breadGrad.addColorStop(1, '#dfa458');
-        ctx.fillStyle = breadGrad;
+        // 2. Передняя корочка
+        traceBreadPath(0);
+        ctx.fillStyle = '#9c521b';
+        ctx.fill();
+        ctx.strokeStyle = '#3b1a04';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // 3. Светлый мягкий мякиш внутри
+        var crumbGrad = ctx.createLinearGradient(0, -12, 0, 10);
+        crumbGrad.addColorStop(0, '#fff0c2');
+        crumbGrad.addColorStop(1, '#e8be74');
+        ctx.fillStyle = crumbGrad;
         ctx.beginPath();
-        ctx.moveTo(0, -12);
-        ctx.lineTo(-13, 8);
-        ctx.lineTo(13, 8);
+        ctx.moveTo(-9, 10);
+        ctx.lineTo(-11, -3);
+        ctx.bezierCurveTo(-14, -5 + 0, -13, -12, 0, -12);
+        ctx.bezierCurveTo(13, -12, 14, -5, 11, -3);
+        ctx.lineTo(9, 10);
         ctx.closePath();
         ctx.fill();
 
         // Поры мякиша
-        ctx.fillStyle = 'rgba(141, 85, 36, 0.35)';
+        ctx.fillStyle = 'rgba(156, 82, 27, 0.32)';
         ctx.beginPath();
-        ctx.arc(-3, 2, 1.4, 0, Math.PI * 2);
-        ctx.arc(4, 3, 1.1, 0, Math.PI * 2);
-        ctx.arc(0, -3, 1.2, 0, Math.PI * 2);
-        ctx.arc(-6, 5, 0.9, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Кусочек сливочного масла в центре для аппетитности
-        ctx.fillStyle = '#fff3a1';
-        drawRoundRect(-4, -2, 8, 6, 2);
+        ctx.arc(-4, -3, 1.3, 0, Math.PI * 2);
+        ctx.arc(5, -1, 1.1, 0, Math.PI * 2);
+        ctx.arc(-2, 4, 1.4, 0, Math.PI * 2);
+        ctx.arc(4, 5, 1.0, 0, Math.PI * 2);
         ctx.fill();
 
       } else if (item.foodType === 'cheese') {
-        // --- ОБЪЁМНЫЙ 3D-КУСОК СЫРА ---
-        // Боковая тёмно-жёлтая грань (толщина куска)
-        ctx.fillStyle = '#c29200';
+        // --- 3D-КЛИН СЫРА (КАК В МУЛЬТИКАХ) ---
+        // Боковая грань (толщина)
+        ctx.fillStyle = '#e09f00';
+        ctx.strokeStyle = '#4a2e00';
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(-18, 7);
-        ctx.lineTo(18, 7);
-        ctx.lineTo(18, 14);
-        ctx.lineTo(-18, 14);
+        ctx.moveTo(-17, 1);
+        ctx.lineTo(17, 6);
+        ctx.lineTo(17, 15);
+        ctx.lineTo(-17, 9);
         ctx.closePath();
         ctx.fill();
-
-        // Дырочки на боковой грани
-        ctx.fillStyle = '#997300';
-        ctx.beginPath();
-        ctx.arc(-7, 10.5, 2.2, 0, Math.PI * 2);
-        ctx.arc(6, 11, 1.8, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Верхняя солнечная грань сыра
-        var cheeseGrad = ctx.createLinearGradient(-15, -14, 15, 10);
-        cheeseGrad.addColorStop(0, '#ffe853');
-        cheeseGrad.addColorStop(1, '#f5b800');
-        ctx.fillStyle = cheeseGrad;
-        ctx.beginPath();
-        ctx.moveTo(-18, 7);
-        ctx.lineTo(18, 7);
-        ctx.lineTo(7, -15);
-        ctx.closePath();
-        ctx.fill();
-
-        // Объёмные сырные дырки (с тёмным дном и светлым ободком)
-        var holes = [
-          { x: -3, y: 1, r: 3.1 },
-          { x: 7, y: 2, r: 2.3 },
-          { x: 3, y: -6, r: 2.1 },
-          { x: -9, y: 3, r: 1.7 }
-        ];
-        holes.forEach(function(h) {
-          ctx.fillStyle = '#fff59d';
-          ctx.beginPath();
-          ctx.arc(h.x, h.y + 0.7, h.r, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = '#d49b00';
-          ctx.beginPath();
-          ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-        // Глянцевый блик по ребру
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(-15, 6);
-        ctx.lineTo(6, -13);
         ctx.stroke();
 
+        // Верхняя треугольная грань
+        var cheeseTop = ctx.createLinearGradient(-15, -14, 17, 6);
+        cheeseTop.addColorStop(0, '#ffea54');
+        cheeseTop.addColorStop(1, '#ffc107');
+        ctx.fillStyle = cheeseTop;
+        ctx.beginPath();
+        ctx.moveTo(-17, 1);
+        ctx.lineTo(17, 6);
+        ctx.lineTo(4, -14);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Дырки на верхней грани
+        ctx.fillStyle = '#d99300';
+        ctx.beginPath();
+        ctx.ellipse(-2, -1, 3.2, 2.2, 0.15, 0, Math.PI * 2);
+        ctx.ellipse(6, 0, 2.3, 1.6, 0.1, 0, Math.PI * 2);
+        ctx.ellipse(2, -7, 2.1, 1.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Дырки на переднем срезе
+        ctx.fillStyle = '#b37400';
+        ctx.beginPath();
+        ctx.arc(-7, 6.5, 2.6, 0, Math.PI * 2);
+        ctx.arc(7, 9.5, 2.4, 0, Math.PI * 2);
+        ctx.arc(0, 10.5, 1.7, 0, Math.PI * 2);
+        ctx.fill();
+
       } else {
-        // --- СОЧНЫЙ 3D-КРУЖОЧЕК САЛЯМИ ---
-        // Толщина ломтика снизу + белая оболочка
-        ctx.fillStyle = '#5e1610';
+        // --- ТОЛСТЫЙ 3D-КРУЖОЧЕК САЛЯМИ ---
+        ctx.strokeStyle = '#3d0c08';
+        ctx.lineWidth = 2;
+
+        // 1. Нижняя/боковая стенка колбасы (3D-толщина шайбы)
+        ctx.fillStyle = '#7a1c14';
         ctx.beginPath();
-        ctx.ellipse(0, 4.5, 17.5, 13.5, 0.15, 0, Math.PI * 2);
+        ctx.ellipse(0, 4.5, 17, 12, 0.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // 2. Белая оболочка по краю верхнего среза
+        ctx.fillStyle = '#fff0eb';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 17, 12, 0.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // 3. Сочный мясной срез
+        var meatGrad = ctx.createRadialGradient(-4, -3, 2, 0, 0, 16);
+        meatGrad.addColorStop(0, '#d93829');
+        meatGrad.addColorStop(1, '#8f1d14');
+        ctx.fillStyle = meatGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 15, 10.2, 0.1, 0, Math.PI * 2);
         ctx.fill();
 
-        // Светлая натуральная оболочка по краю
-        ctx.fillStyle = '#f8e6e0';
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 17.5, 13.5, 0.15, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Мясной срез с радиальным градиентом
-        var salamiGrad = ctx.createRadialGradient(-4, -3, 2, 0, 0, 16);
-        salamiGrad.addColorStop(0, '#c9382b');
-        salamiGrad.addColorStop(1, '#7d1d15');
-        ctx.fillStyle = salamiGrad;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 15.8, 12, 0.15, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Неровные кусочки шпика (разного размера и формы)
-        ctx.fillStyle = '#fceae8';
-        var fatPieces = [
-          { x: -6, y: -3, rx: 2.6, ry: 1.8, a: 0.4 },
-          { x: 5, y: -4, rx: 2.2, ry: 1.6, a: -0.3 },
-          { x: -2, y: 4, rx: 2.8, ry: 1.9, a: 0.1 },
-          { x: 6, y: 3, rx: 2.0, ry: 1.5, a: 0.6 },
-          { x: 0, y: -1, rx: 1.7, ry: 1.3, a: -0.5 },
-          { x: -9, y: 2, rx: 1.5, ry: 1.2, a: 0.2 },
-          { x: 1, y: -7, rx: 1.6, ry: 1.1, a: 0.0 }
+        // 4. Крупные кусочки шпика
+        ctx.fillStyle = '#ffeae6';
+        var fat = [
+          { x: -6, y: -2.5, rx: 2.8, ry: 1.8, a: 0.3 },
+          { x: 5, y: -3.5, rx: 2.4, ry: 1.6, a: -0.2 },
+          { x: -2, y: 3.5, rx: 3.0, ry: 1.9, a: 0.1 },
+          { x: 6.5, y: 2.5, rx: 2.2, ry: 1.5, a: 0.5 },
+          { x: 0, y: -0.5, rx: 1.8, ry: 1.3, a: -0.4 },
+          { x: -9, y: 2, rx: 1.7, ry: 1.2, a: 0.2 }
         ];
-        fatPieces.forEach(function(fp) {
+        fat.forEach(function(f) {
           ctx.beginPath();
-          ctx.ellipse(fp.x, fp.y, fp.rx, fp.ry, fp.a, 0, Math.PI * 2);
+          ctx.ellipse(f.x, f.y, f.rx, f.ry, f.a, 0, Math.PI * 2);
           ctx.fill();
         });
 
-        // Влажный глянцевый блик на срезе
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+        // 5. Глянцевый блик
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
         ctx.lineWidth = 1.8;
         ctx.beginPath();
-        ctx.ellipse(0, 0, 12.5, 9, 0.15, Math.PI * 1.1, Math.PI * 1.65);
+        ctx.ellipse(0, 0, 11.5, 7.5, 0.1, Math.PI * 1.1, Math.PI * 1.65);
         ctx.stroke();
       }
       ctx.restore();
