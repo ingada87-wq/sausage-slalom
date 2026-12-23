@@ -656,16 +656,16 @@ life: 0.85,
 maxLife: 0.85
 });
 }
-function shareGameResult() {
-var gameUrl = window.location.href;
-var msg = 'Я набрал ' + formatNumber(score) + ' очков в игре «Колбасный слалом»! Попробуй обогнать снеговика на лыжах:';
-var shareLink = 't.me' + encodeURIComponent(gameUrl) + '&text=' + encodeURIComponent(msg);
-if (tg && tg.openTelegramLink) {
-tg.openTelegramLink(shareLink);
-} else {
-window.open(shareLink, '_blank');
-}
-}
+    function shareGameResult() {
+      var gameUrl = 'https://' + 't.me/sausage_slalom_game_bot/play';
+      var msg = 'Я набрал ' + formatNumber(score) + ' очков в игре «Колбасный слалом»! Попробуй обогнать снеговика на лыжах:';
+      var shareLink = 'https://' + 't.me/share/url?url=' + encodeURIComponent(gameUrl) + '&text=' + encodeURIComponent(msg);
+      if (tg && tg.openTelegramLink) {
+        tg.openTelegramLink(shareLink);
+      } else {
+        window.open(shareLink, '_blank');
+      }
+    }
 var steerInput = 0;
 var touchActive = false;
 var touchStartX = 0;
