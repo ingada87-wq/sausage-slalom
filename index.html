@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Колбасный слалом</title>
- <script src="https://telegram.org"></script>
+  <script src="https://telegram.org"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -44,38 +44,55 @@
       right: 12px;
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       pointer-events: none;
       z-index: 10;
       gap: 8px;
     }
+    .hud-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-start;
+    }
     .hud-group {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
       flex-wrap: wrap;
     }
     .pill {
-      background: rgba(18, 36, 58, 0.85);
+      background: rgba(18, 36, 58, 0.86);
       border: 2px solid rgba(255, 255, 255, 0.25);
       border-radius: 999px;
-      padding: 7px 14px;
+      padding: 6px 13px;
       font-weight: 700;
-      font-size: 14px;
+      font-size: 13px;
       color: #ffffff;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
+    }
+    .combo-pill {
+      background: linear-gradient(90deg, #ff6b6b, #feca57);
+      color: #16293d;
+      border-color: #ffffff;
+      font-weight: 900;
+      animation: pulse 0.6s infinite alternate;
+    }
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
     }
     .icon-btn {
       pointer-events: auto;
       background: rgba(255, 255, 255, 0.94);
       border: 2px solid #2b4c6f;
       border-radius: 50%;
-      width: 40px;
-      height: 40px;
-      font-size: 18px;
+      width: 38px;
+      height: 38px;
+      font-size: 16px;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -88,8 +105,8 @@
       box-shadow: 0 1px 0 rgba(22, 41, 61, 0.25);
     }
     .energy-bar {
-      width: 90px;
-      height: 10px;
+      width: 80px;
+      height: 9px;
       background: rgba(255, 255, 255, 0.2);
       border-radius: 999px;
       overflow: hidden;
@@ -100,10 +117,46 @@
       background: linear-gradient(90deg, #2ecc71, #1abc9c);
       transition: width 0.15s ease-out;
     }
+    .start-float {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 15;
+      pointer-events: none;
+      padding: 20px;
+    }
+    .start-title {
+      font-size: 32px;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 4px 12px rgba(18, 36, 58, 0.65);
+      margin-bottom: 18px;
+      text-align: center;
+    }
+    .start-btn {
+      pointer-events: auto;
+      padding: 16px 38px;
+      border: 3px solid #ffffff;
+      border-radius: 999px;
+      font-size: 20px;
+      font-weight: 900;
+      cursor: pointer;
+      background: linear-gradient(180deg, #2ecc71, #27ae60);
+      color: #ffffff;
+      box-shadow: 0 6px 0 #1e8449, 0 12px 24px rgba(0, 0, 0, 0.35);
+      transition: transform 0.1s;
+    }
+    .start-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 3px 0 #1e8449;
+    }
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(16, 32, 50, 0.65);
+      background: rgba(16, 32, 50, 0.68);
       backdrop-filter: blur(4px);
       display: flex;
       justify-content: center;
@@ -138,27 +191,39 @@
       background: linear-gradient(180deg, #2ecc71, #27ae60);
       color: #fff;
       box-shadow: 0 4px 0 #1e8449;
-      margin-top: 12px;
+      margin-top: 10px;
     }
     .btn:active {
       transform: translateY(2px);
       box-shadow: 0 2px 0 #1e8449;
     }
+    .btn-share {
+      background: linear-gradient(180deg, #3498db, #2980b9);
+      box-shadow: 0 4px 0 #1b4f72;
+    }
+    .btn-share:active {
+      box-shadow: 0 2px 0 #1b4f72;
+    }
     .victory-banner {
       position: absolute;
-      bottom: max(18px, env(safe-area-inset-bottom));
+      bottom: max(16px, env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%);
       width: min(560px, calc(100vw - 24px));
       background: rgba(255, 255, 255, 0.96);
       border-radius: 20px;
-      padding: 14px 18px;
+      padding: 14px 16px;
       box-shadow: 0 8px 28px rgba(15, 35, 60, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 15;
+    }
+    .victory-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      z-index: 15;
+      gap: 10px;
     }
     .victory-info h2 {
       font-size: 16px;
@@ -167,7 +232,7 @@
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
     .score-badge {
       background: #1b8a4b;
@@ -178,24 +243,30 @@
       border-radius: 999px;
     }
     .victory-info p {
-      font-size: 13px;
+      font-size: 12px;
       color: #536b82;
       line-height: 1.3;
     }
+    .victory-actions {
+      display: flex;
+      gap: 8px;
+    }
     .victory-btn {
+      flex: 1;
       background: #1d6fe8;
       color: #fff;
       border: none;
       border-radius: 999px;
-      padding: 11px 20px;
-      font-size: 14px;
+      padding: 10px 14px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
-      box-shadow: 0 4px 12px rgba(29, 111, 232, 0.35);
+      box-shadow: 0 4px 12px rgba(29, 111, 232, 0.3);
     }
-    .victory-btn:active {
-      transform: scale(0.97);
+    .victory-btn.green {
+      background: #27ae60;
+      box-shadow: 0 4px 12px rgba(39, 174, 96, 0.3);
     }
     .hidden {
       display: none !important;
@@ -206,31 +277,56 @@
   <div id="game-wrap">
     <canvas id="canvas"></canvas>
     <div class="hud">
-      <div class="hud-group">
-        <div class="pill">Очки <span id="score-val">0</span> / 5 000</div>
-        <div class="pill">
-          <span>Энергия</span>
-          <div class="energy-bar"><div class="energy-fill" id="energy-fill"></div></div>
-          <span id="energy-val">100</span>
+      <div class="hud-col">
+        <div class="hud-group">
+          <div class="pill">Очки <span id="score-val">0</span> / 5 000</div>
+          <div class="pill">🏆 <span id="best-val">0</span></div>
+        </div>
+        <div class="hud-group">
+          <div class="pill">
+            <span>Энергия</span>
+            <div class="energy-bar"><div class="energy-fill" id="energy-fill"></div></div>
+            <span id="energy-val">100</span>
+          </div>
+          <div class="pill combo-pill hidden" id="combo-pill">🔥 БУТЕРБРОД x2</div>
         </div>
       </div>
       <div class="hud-group">
+        <button class="icon-btn" id="pause-btn" title="Пауза">⏸</button>
         <button class="icon-btn" id="sound-btn" title="Звук">🔊</button>
         <button class="icon-btn" id="fs-btn" title="На весь экран">⛶</button>
       </div>
     </div>
-    <div class="victory-banner hidden" id="victory-banner">
-      <div class="victory-info">
-        <h2>Привал на вершине горы! <span class="score-badge" id="victory-score-badge">5 000 очков</span></h2>
-        <p>Снеговик снял лыжи, сложил бутерброд и отдыхает под ёлкой</p>
+    <div class="start-float" id="start-float">
+      <div class="start-title">🎿 Колбасный слалом</div>
+      <button class="start-btn" id="start-btn">Поехали!</button>
+    </div>
+    <div class="overlay hidden" id="pause-overlay">
+      <div class="card">
+        <h1 style="color: #16293d;">Пауза</h1>
+        <p style="font-size: 14px; color: #536b82; margin-bottom: 10px;">Снеговик переводит дух на склоне</p>
+        <button class="btn" id="resume-btn">Продолжить спуск</button>
       </div>
-      <button class="victory-btn" id="victory-restart-btn">Ещё раз</button>
+    </div>
+    <div class="victory-banner hidden" id="victory-banner">
+      <div class="victory-top">
+        <div class="victory-info">
+          <h2>Привал на вершине горы! <span class="score-badge" id="victory-score-badge">5 000 очков</span></h2>
+          <p>Снеговик снял лыжи, сложил бутерброд и отдыхает под ёлкой</p>
+        </div>
+      </div>
+      <div class="victory-actions">
+        <button class="victory-btn green" id="victory-restart-btn">Ещё раз</button>
+        <button class="victory-btn" id="victory-share-btn">Поделиться в Telegram</button>
+      </div>
     </div>
     <div class="overlay hidden" id="gameover-overlay">
       <div class="card">
         <h1 id="end-title">Энергия закончилась!</h1>
-        <p id="end-desc" style="font-size: 15px; margin: 8px 0 6px;">Собрано очков: <b id="final-score">0</b></p>
+        <p id="end-desc" style="font-size: 15px; margin: 8px 0 4px;">Собрано очков: <b id="final-score">0</b></p>
+        <p style="font-size: 13px; color: #536b82; margin-bottom: 8px;">Личный рекорд: <b id="final-best">0</b></p>
         <button class="btn" id="restart-btn">Скатиться ещё раз</button>
+        <button class="btn btn-share" id="share-btn">Поделиться с другом</button>
       </div>
     </div>
   </div>
@@ -257,89 +353,111 @@
     function playTone(freq, type, duration, vol, slideFreq) {
       if (!soundEnabled) return;
       try {
-        initAudio();
-        if (!audioCtx) return;
-        var osc = audioCtx.createOscillator();
-        var gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        if (slideFreq) {
-          osc.frequency.exponentialRampToValueAtTime(slideFreq, audioCtx.currentTime + duration);
-        }
-        gain.gain.setValueAtTime(vol || 0.15, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + duration);
-      } catch (e) {}
-    }
-    function playPickupSound(points) {
-      if (points === 50) {
-        playTone(523.25, 'sine', 0.12, 0.18, 783.99);
-        setTimeout(function() { playTone(783.99, 'triangle', 0.18, 0.18, 1046.5); }, 80);
-      } else if (points === 25) {
-        playTone(440, 'sine', 0.14, 0.15, 659.25);
-      } else {
-        playTone(349.23, 'sine', 0.12, 0.14, 493.88);
-      }
-    }
-    function playCrashSound() {
-      playTone(150, 'sawtooth', 0.35, 0.22, 45);
-    }
-    function playPolePushSound() {
-      playTone(220, 'triangle', 0.08, 0.05, 120);
-    }
-    function playWinFanfare() {
-      var notes = new Array(523.25, 659.25, 783.99, 1046.5);
-      notes.forEach(function(n, i) {
-        setTimeout(function() { playTone(n, 'triangle', 0.25, 0.2); }, i * 130);
-      });
-    }
-    var canvas = document.getElementById('canvas');
-    var ctx = canvas.getContext('2d');
-    var scoreEl = document.getElementById('score-val');
-    var energyFill = document.getElementById('energy-fill');
-    var energyVal = document.getElementById('energy-val');
-    var victoryBanner = document.getElementById('victory-banner');
-    var victoryScoreBadge = document.getElementById('victory-score-badge');
-    var victoryRestartBtn = document.getElementById('victory-restart-btn');
-    var gameoverOverlay = document.getElementById('gameover-overlay');
-    var restartBtn = document.getElementById('restart-btn');
-    var soundBtn = document.getElementById('sound-btn');
-    var fsBtn = document.getElementById('fs-btn');
-    var W = 0, H = 0, dpr = 1;
-    function resize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = window.innerWidth;
-      H = window.innerHeight;
-      canvas.width = W * dpr;
-      canvas.height = H * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    window.addEventListener('resize', resize);
-    resize();
-    var TARGET_SCORE = 5000;
-    var state = 'playing';
-    var score = 0;
-    var energy = 100;
-    var distance = 0;
-    var baseSpeed = 330;
-    var speed = baseSpeed;
-    var player = {
-      x: 0,
-      vx: 0,
-      tilt: 0,
-      lookBackTimer: 0,
-      speechText: '',
-      speechTimer: 0,
-      poleAnim: 0,
-      breathTimer: 0,
-      invuln: 0
-    };
-    var praisePhrases = new Array(
-      'О, салями пошла!',
-      'Вот это вираж!',
+initAudio();
+if (!audioCtx) return;
+var osc = audioCtx.createOscillator();
+var gain = audioCtx.createGain();
+osc.type = type;
+osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+if (slideFreq) {
+osc.frequency.exponentialRampToValueAtTime(slideFreq, audioCtx.currentTime + duration);
+}
+gain.gain.setValueAtTime(vol || 0.15, audioCtx.currentTime);
+gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+osc.connect(gain);
+gain.connect(audioCtx.destination);
+osc.start();
+osc.stop(audioCtx.currentTime + duration);
+} catch (e) {}
+}
+function playPickupSound(points, isCombo) {
+var mult = isCombo ? 1.25 : 1;
+if (points >= 50) {
+playTone(523.25 * mult, 'sine', 0.12, 0.18, 783.99 * mult);
+setTimeout(function() { playTone(783.99 * mult, 'triangle', 0.18, 0.18, 1046.5 * mult); }, 80);
+} else if (points >= 25) {
+playTone(440 * mult, 'sine', 0.14, 0.15, 659.25 * mult);
+} else {
+playTone(349.23 * mult, 'sine', 0.12, 0.14, 493.88 * mult);
+}
+}
+function playComboSound() {
+var notes = new Array(587.33, 739.99, 880, 1174.66);
+notes.forEach(function(n, i) {
+setTimeout(function() { playTone(n, 'sine', 0.16, 0.16); }, i * 65);
+});
+}
+function playCrashSound() {
+playTone(150, 'sawtooth', 0.35, 0.22, 45);
+}
+function playPolePushSound() {
+playTone(220, 'triangle', 0.08, 0.05, 120);
+}
+function playWinFanfare() {
+var notes = new Array(523.25, 659.25, 783.99, 1046.5);
+notes.forEach(function(n, i) {
+setTimeout(function() { playTone(n, 'triangle', 0.25, 0.2); }, i * 130);
+});
+}
+var canvas = document.getElementById('canvas');
+var ctx = canvas.getContext('2d');
+var scoreEl = document.getElementById('score-val');
+var bestEl = document.getElementById('best-val');
+var energyFill = document.getElementById('energy-fill');
+var energyVal = document.getElementById('energy-val');
+var comboPill = document.getElementById('combo-pill');
+var startFloat = document.getElementById('start-float');
+var startBtn = document.getElementById('start-btn');
+var pauseOverlay = document.getElementById('pause-overlay');
+var pauseBtn = document.getElementById('pause-btn');
+var resumeBtn = document.getElementById('resume-btn');
+var victoryBanner = document.getElementById('victory-banner');
+var victoryScoreBadge = document.getElementById('victory-score-badge');
+var victoryRestartBtn = document.getElementById('victory-restart-btn');
+var victoryShareBtn = document.getElementById('victory-share-btn');
+var gameoverOverlay = document.getElementById('gameover-overlay');
+var restartBtn = document.getElementById('restart-btn');
+var shareBtn = document.getElementById('share-btn');
+var soundBtn = document.getElementById('sound-btn');
+var fsBtn = document.getElementById('fs-btn');
+var W = 0, H = 0, dpr = 1;
+function resize() {
+dpr = Math.min(window.devicePixelRatio || 1, 2);
+W = window.innerWidth;
+H = window.innerHeight;
+canvas.width = W * dpr;
+canvas.height = H * dpr;
+ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resize);
+resize();
+var TARGET_SCORE = 5000;
+var state = 'ready';
+var score = 0;
+var bestScore = 0;
+try {
+bestScore = parseInt(localStorage.getItem('sausage_slalom_best') || '0', 10) || 0;
+} catch (e) {}
+var energy = 100;
+var distance = 0;
+var baseSpeed = 330;
+var speed = baseSpeed;
+var comboTimer = 0;
+var collectedSet = { bread: false, cheese: false, salami: false };
+var player = {
+x: 0,
+vx: 0,
+tilt: 0,
+lookBackTimer: 0,
+speechText: '',
+speechTimer: 0,
+poleAnim: 0,
+breathTimer: 0,
+invuln: 0
+};
+var praisePhrases = new Array(
+'О, салями пошла!',
+'Вот это вираж!',
 'Красота какая!',
 'На бутерброд хватит!',
 'Жми, чемпион!'
@@ -365,6 +483,14 @@ r: 4 + Math.random() * 10
 function formatNumber(num) {
 return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 }
+function saveBest() {
+if (score > bestScore) {
+bestScore = score;
+try {
+localStorage.setItem('sausage_slalom_best', String(bestScore));
+} catch (e) {}
+}
+}
 function getTrackCenterX(z) {
 var curvePhase = (distance * 0.0018) - (1 - z) * 2.4;
 return W * 0.5 + Math.sin(curvePhase) * (W * 0.16) * z;
@@ -384,11 +510,14 @@ var x = cx + u * hw;
 var scale = 0.18 + 0.95 * Math.pow(z, 1.15);
 return { x: x, y: y, scale: scale, cx: cx, hw: hw };
 }
-function resetGame() {
+function prepareScene() {
 score = 0;
 energy = 100;
 distance = 0;
 speed = baseSpeed;
+comboTimer = 0;
+collectedSet = { bread: false, cheese: false, salami: false };
+comboPill.classList.add('hidden');
 player.x = 0;
 player.vx = 0;
 player.tilt = 0;
@@ -403,10 +532,16 @@ victoryTimer = 0;
 biteCount = 0;
 victoryBanner.classList.add('hidden');
 gameoverOverlay.classList.add('hidden');
+pauseOverlay.classList.add('hidden');
 updateHUD();
 for (var z = 0.15; z < 0.85; z += 0.12) {
 spawnRow(z);
 }
+}
+function startGame() {
+initAudio();
+prepareScene();
+startFloat.classList.add('hidden');
 state = 'playing';
 }
 function spawnRow(zPos) {
@@ -463,7 +598,9 @@ collected: false
 }
 }
 function updateHUD() {
+saveBest();
 scoreEl.textContent = formatNumber(score);
+bestEl.textContent = formatNumber(bestScore);
 var clampedEnergy = Math.max(0, Math.min(100, Math.round(energy)));
 energyVal.textContent = clampedEnergy;
 energyFill.style.width = clampedEnergy + '%';
@@ -507,6 +644,16 @@ life: 0.85,
 maxLife: 0.85
 });
 }
+function shareGameResult() {
+var gameUrl = window.location.href;
+var msg = 'Я набрал ' + formatNumber(score) + ' очков в игре «Колбасный слалом»! Попробуй обогнать снеговика на лыжах:';
+var shareLink = 't.me' + encodeURIComponent(gameUrl) + '&text=' + encodeURIComponent(msg);
+if (tg && tg.openTelegramLink) {
+tg.openTelegramLink(shareLink);
+} else {
+window.open(shareLink, '_blank');
+}
+}
 var steerInput = 0;
 var touchActive = false;
 var touchStartX = 0;
@@ -536,13 +683,25 @@ window.addEventListener('pointerup', function() {
 touchActive = false;
 steerInput = 0;
 });
-restartBtn.addEventListener('click', function() {
-initAudio();
-resetGame();
+startBtn.addEventListener('click', startGame);
+restartBtn.addEventListener('click', startGame);
+victoryRestartBtn.addEventListener('click', startGame);
+shareBtn.addEventListener('click', shareGameResult);
+victoryShareBtn.addEventListener('click', shareGameResult);
+pauseBtn.addEventListener('click', function() {
+if (state === 'playing') {
+state = 'paused';
+pauseOverlay.classList.remove('hidden');
+} else if (state === 'paused') {
+state = 'playing';
+pauseOverlay.classList.add('hidden');
+}
 });
-victoryRestartBtn.addEventListener('click', function() {
-initAudio();
-resetGame();
+resumeBtn.addEventListener('click', function() {
+if (state === 'paused') {
+state = 'playing';
+pauseOverlay.classList.add('hidden');
+}
 });
 soundBtn.addEventListener('click', function() {
 soundEnabled = !soundEnabled;
@@ -719,7 +878,7 @@ ctx.translate(x, y - 12 * scale);
 var bob = Math.sin(item.spin) * 4 * scale;
 ctx.translate(0, bob);
 ctx.scale(scale, scale);
-ctx.fillStyle = 'rgba(255, 215, 0, 0.25)';
+ctx.fillStyle = comboTimer > 0 ? 'rgba(255, 107, 107, 0.35)' : 'rgba(255, 215, 0, 0.25)';
 ctx.beginPath();
 ctx.arc(0, 0, 22, 0, Math.PI * 2);
 ctx.fill();
@@ -773,7 +932,7 @@ new Array(0, -1)
 );
 dots.forEach(function(pt) {
 ctx.beginPath();
-ctx.arc(pt[0], pt[1], 2.1, 0, Math.PI * 2);
+ctx.arc(pt, pt, 2.1, 0, Math.PI * 2);
 ctx.fill();
 });
 }
@@ -831,7 +990,7 @@ ctx.moveTo(handX, handY - 6);
 ctx.lineTo(handX + side * 8, handY + 34 - pushOffset);
 ctx.stroke();
 });
-var scarfWave = Math.sin(distance * 0.04) * 8;
+var scarfWave = Math.sin(distance * 0.04 + performance.now() * 0.004) * 8;
 ctx.fillStyle = '#e74c3c';
 drawRoundRect(-14 + player.tilt * 5, -62, 28, 8, 4);
 ctx.fill();
@@ -856,7 +1015,7 @@ ctx.fillStyle = '#ffffff';
 ctx.beginPath();
 ctx.arc(headX, headY - 20, 5, 0, Math.PI * 2);
 ctx.fill();
-if (player.lookBackTimer > 0) {
+if (player.lookBackTimer > 0 || state === 'ready') {
 ctx.fillStyle = '#2c3e50';
 drawRoundRect(headX - 11, headY - 6, 22, 8, 3);
 ctx.fill();
@@ -1109,16 +1268,30 @@ var spawnAccum = 0;
 function loop(now) {
 var dt = Math.min((now - lastTime) / 1000, 0.05);
 lastTime = now;
+if (state === 'paused') {
+requestAnimationFrame(loop);
+return;
+}
 if (state === 'victory') {
 drawVictoryCutscene(dt);
 requestAnimationFrame(loop);
 return;
 }
+if (state === 'ready') {
+player.breathTimer += dt * 1.2;
+}
 if (state === 'playing') {
 speed = baseSpeed + (score / TARGET_SCORE) * 140;
 distance += speed * dt;
 player.breathTimer += dt * (1 + score / 4000);
-energy -= dt * 2.4;
+if (comboTimer > 0) {
+comboTimer -= dt;
+if (comboTimer <= 0) {
+comboTimer = 0;
+comboPill.classList.add('hidden');
+}
+}
+energy -= dt * 2.1;
 if (energy <= 0) {
 energy = 0;
 updateHUD();
@@ -1126,6 +1299,7 @@ playCrashSound();
 state = 'gameover';
 document.getElementById('end-title').textContent = 'Энергия закончилась!';
 document.getElementById('final-score').textContent = formatNumber(score);
+document.getElementById('final-best').textContent = formatNumber(bestScore);
 gameoverOverlay.classList.remove('hidden');
 requestAnimationFrame(loop);
 return;
@@ -1167,12 +1341,22 @@ if (it.kind === 'food') it.spin += dt * 4;
 if (it.z > 0.83 && it.z < 0.93) {
 if (it.kind === 'food' && !it.collected && Math.abs(it.u - player.x) < 0.24) {
 it.collected = true;
-score += it.pts;
-energy = Math.min(100, energy + (it.pts === 50 ? 14 : it.pts === 25 ? 8 : 4));
+collectedSet[it.foodType] = true;
+if (collectedSet.bread && collectedSet.cheese && collectedSet.salami) {
+collectedSet = { bread: false, cheese: false, salami: false };
+comboTimer = 6.0;
+comboPill.classList.remove('hidden');
+playComboSound();
+triggerSpeech('Собрал бутерброд! Очки x2!', 2.0);
+}
+var mult = comboTimer > 0 ? 2 : 1;
+var gained = it.pts * mult;
+score += gained;
+energy = Math.min(100, energy + (it.pts === 50 ? 15 : it.pts === 25 ? 9 : 5));
 updateHUD();
-playPickupSound(it.pts);
+playPickupSound(it.pts, comboTimer > 0);
 var pos = project(it.u, it.z);
-spawnScorePopup(pos.x, pos.y - 30, '+' + it.pts, it.pts === 50 ? '#ff3d5a' : '#27ae60');
+spawnScorePopup(pos.x, pos.y - 30, '+' + gained, comboTimer > 0 ? '#ff9f43' : (it.pts === 50 ? '#ff3d5a' : '#27ae60'));
 if (it.pts === 50 && player.speechTimer <= 0) {
 triggerSpeech(praisePhrases[Math.floor(Math.random() * praisePhrases.length)], 1.6);
 }
@@ -1185,6 +1369,9 @@ playWinFanfare();
 }
 } else if (it.kind === 'obstacleTree' && !it.hit && player.invuln <= 0 && Math.abs(it.u - player.x) < 0.19) {
 it.hit = true;
+comboTimer = 0;
+comboPill.classList.add('hidden');
+collectedSet = { bread: false, cheese: false, salami: false };
 playCrashSound();
 var pos2 = project(player.x, 0.88);
 spawnSnowSpray(pos2.x, pos2.y, 1, 12);
@@ -1200,6 +1387,7 @@ updateHUD();
 state = 'gameover';
 document.getElementById('end-title').textContent = 'Врезался в ёлку!';
 document.getElementById('final-score').textContent = formatNumber(score);
+document.getElementById('final-best').textContent = formatNumber(bestScore);
 gameoverOverlay.classList.remove('hidden');
 }
 }
@@ -1263,8 +1451,5 @@ ctx.restore();
 });
 requestAnimationFrame(loop);
 }
-resetGame();
+prepareScene();
 requestAnimationFrame(loop);
-  </script>
-</body>
-</html>
