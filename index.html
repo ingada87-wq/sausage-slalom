@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Колбасный слалом</title>
-  <script src="https://telegram.org"></script>
+ <script src="https://telegram.org"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -47,28 +47,30 @@
       align-items: center;
       pointer-events: none;
       z-index: 10;
+      gap: 8px;
     }
     .hud-group {
       display: flex;
       gap: 8px;
       align-items: center;
+      flex-wrap: wrap;
     }
     .pill {
-      background: rgba(255, 255, 255, 0.92);
-      border: 2px solid #2b4c6f;
+      background: rgba(18, 36, 58, 0.85);
+      border: 2px solid rgba(255, 255, 255, 0.25);
       border-radius: 999px;
-      padding: 6px 14px;
-      font-weight: 800;
-      font-size: 15px;
-      color: #16293d;
-      box-shadow: 0 3px 0 rgba(22, 41, 61, 0.25);
+      padding: 7px 14px;
+      font-weight: 700;
+      font-size: 14px;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
     .icon-btn {
       pointer-events: auto;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       border: 2px solid #2b4c6f;
       border-radius: 50%;
       width: 40px;
@@ -85,25 +87,24 @@
       transform: translateY(2px);
       box-shadow: 0 1px 0 rgba(22, 41, 61, 0.25);
     }
-    .progress-bar {
-      width: 110px;
-      height: 12px;
-      background: #d8e6f3;
+    .energy-bar {
+      width: 90px;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.2);
       border-radius: 999px;
       overflow: hidden;
-      border: 1px solid #2b4c6f;
     }
-    .progress-fill {
+    .energy-fill {
       height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #ff7b54, #ff3d5a);
+      width: 100%;
+      background: linear-gradient(90deg, #2ecc71, #1abc9c);
       transition: width 0.15s ease-out;
     }
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(16, 32, 50, 0.72);
-      backdrop-filter: blur(5px);
+      background: rgba(16, 32, 50, 0.65);
+      backdrop-filter: blur(4px);
       display: flex;
       justify-content: center;
       align-items: center;
@@ -115,49 +116,86 @@
       border: 3px solid #2b4c6f;
       border-radius: 24px;
       padding: 22px 20px;
-      max-width: 360px;
+      max-width: 340px;
       width: 100%;
       text-align: center;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
       color: #16293d;
     }
     .card h1 {
-      font-size: 24px;
-      margin-bottom: 10px;
+      font-size: 22px;
+      margin-bottom: 8px;
       color: #d63031;
-    }
-    .rules-list {
-      text-align: left;
-      font-size: 14px;
-      line-height: 1.45;
-      margin: 12px 0 18px;
-      background: #f2f7fc;
-      padding: 12px 14px;
-      border-radius: 14px;
-      border: 1px solid #d0e1f2;
-    }
-    .rules-list p {
-      margin-bottom: 6px;
-    }
-    .rules-list p:last-child {
-      margin-bottom: 0;
     }
     .btn {
       width: 100%;
       padding: 13px 18px;
       border: none;
       border-radius: 14px;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 800;
       cursor: pointer;
       background: linear-gradient(180deg, #2ecc71, #27ae60);
       color: #fff;
       box-shadow: 0 4px 0 #1e8449;
-      margin-top: 6px;
+      margin-top: 12px;
     }
     .btn:active {
       transform: translateY(2px);
       box-shadow: 0 2px 0 #1e8449;
+    }
+    .victory-banner {
+      position: absolute;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(560px, calc(100vw - 24px));
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 20px;
+      padding: 14px 18px;
+      box-shadow: 0 8px 28px rgba(15, 35, 60, 0.28);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      z-index: 15;
+    }
+    .victory-info h2 {
+      font-size: 16px;
+      color: #16293d;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .score-badge {
+      background: #1b8a4b;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .victory-info p {
+      font-size: 13px;
+      color: #536b82;
+      line-height: 1.3;
+    }
+    .victory-btn {
+      background: #1d6fe8;
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 20px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(29, 111, 232, 0.35);
+    }
+    .victory-btn:active {
+      transform: scale(0.97);
     }
     .hidden {
       display: none !important;
@@ -167,12 +205,13 @@
 <body>
   <div id="game-wrap">
     <canvas id="canvas"></canvas>
-
     <div class="hud">
       <div class="hud-group">
-        <div class="pill">🏆 <span id="score-val">0</span> / 5000</div>
-        <div class="pill" style="padding: 6px 10px;">
-          <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+        <div class="pill">Очки <span id="score-val">0</span> / 5 000</div>
+        <div class="pill">
+          <span>Энергия</span>
+          <div class="energy-bar"><div class="energy-fill" id="energy-fill"></div></div>
+          <span id="energy-val">100</span>
         </div>
       </div>
       <div class="hud-group">
@@ -180,31 +219,23 @@
         <button class="icon-btn" id="fs-btn" title="На весь экран">⛶</button>
       </div>
     </div>
-
-    <div class="overlay" id="rules-overlay">
-      <div class="card">
-        <h1>🎿 Колбасный слалом</h1>
-        <div class="rules-list">
-          <p>👈👉 <b>Свайпай</b> или жми по бокам экрана, чтобы рулить на лыжах.</p>
-          <p>🍞 <b>Хлеб:</b> +10 очков &nbsp;|&nbsp; 🧀 <b>Сыр:</b> +25 очков</p>
-          <p>🥓 <b>Салями:</b> +50 очков</p>
-          <p>🌲 Объезжай ёлки в лесу и собери <b>5 000 очков</b> для вкусного привала!</p>
-        </div>
-        <button class="btn" id="start-btn">Погнали! (Пропустить)</button>
+    <div class="victory-banner hidden" id="victory-banner">
+      <div class="victory-info">
+        <h2>Привал на вершине горы! <span class="score-badge" id="victory-score-badge">5 000 очков</span></h2>
+        <p>Снеговик снял лыжи, сложил бутерброд и отдыхает под ёлкой</p>
       </div>
+      <button class="victory-btn" id="victory-restart-btn">Ещё раз</button>
     </div>
-
     <div class="overlay hidden" id="gameover-overlay">
       <div class="card">
-        <h1 id="end-title">Упс, врезался в ёлку!</h1>
-        <p id="end-desc" style="font-size: 15px; margin: 10px 0 16px;">Собрано очков: <b id="final-score">0</b></p>
+        <h1 id="end-title">Энергия закончилась!</h1>
+        <p id="end-desc" style="font-size: 15px; margin: 8px 0 6px;">Собрано очков: <b id="final-score">0</b></p>
         <button class="btn" id="restart-btn">Скатиться ещё раз</button>
       </div>
     </div>
   </div>
-
   <script>
-    const tg = window.Telegram && window.Telegram.WebApp;
+    var tg = window.Telegram && window.Telegram.WebApp;
     if (tg) {
       tg.ready();
       tg.expand();
@@ -212,27 +243,24 @@
         tg.disableVerticalSwipes();
       }
     }
-
-    let soundEnabled = true;
-    let audioCtx = null;
-
+    var soundEnabled = true;
+    var audioCtx = null;
     function initAudio() {
       if (!audioCtx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
+        var AC = window.AudioContext || window.webkitAudioContext;
         if (AC) audioCtx = new AC();
       }
       if (audioCtx && audioCtx.state === 'suspended') {
         audioCtx.resume();
       }
     }
-
     function playTone(freq, type, duration, vol, slideFreq) {
       if (!soundEnabled) return;
       try {
         initAudio();
         if (!audioCtx) return;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
         osc.type = type;
         osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
         if (slideFreq) {
@@ -246,7 +274,6 @@
         osc.stop(audioCtx.currentTime + duration);
       } catch (e) {}
     }
-
     function playPickupSound(points) {
       if (points === 50) {
         playTone(523.25, 'sine', 0.12, 0.18, 783.99);
@@ -257,34 +284,31 @@
         playTone(349.23, 'sine', 0.12, 0.14, 493.88);
       }
     }
-
     function playCrashSound() {
       playTone(150, 'sawtooth', 0.35, 0.22, 45);
     }
-
     function playPolePushSound() {
-      playTone(220, 'triangle', 0.08, 0.06, 120);
+      playTone(220, 'triangle', 0.08, 0.05, 120);
     }
-
     function playWinFanfare() {
-      const notes = new Array(523.25, 659.25, 783.99, 1046.5);
+      var notes = new Array(523.25, 659.25, 783.99, 1046.5);
       notes.forEach(function(n, i) {
         setTimeout(function() { playTone(n, 'triangle', 0.25, 0.2); }, i * 130);
       });
     }
-
-    const canvas = document.getElementById('canvas');
-    const ctx = canvas.getContext('2d');
-    const scoreEl = document.getElementById('score-val');
-    const progressFill = document.getElementById('progress-fill');
-    const rulesOverlay = document.getElementById('rules-overlay');
-    const gameoverOverlay = document.getElementById('gameover-overlay');
-    const startBtn = document.getElementById('start-btn');
-    const restartBtn = document.getElementById('restart-btn');
-    const soundBtn = document.getElementById('sound-btn');
-    const fsBtn = document.getElementById('fs-btn');
-
-    let W = 0, H = 0, dpr = 1;
+    var canvas = document.getElementById('canvas');
+    var ctx = canvas.getContext('2d');
+    var scoreEl = document.getElementById('score-val');
+    var energyFill = document.getElementById('energy-fill');
+    var energyVal = document.getElementById('energy-val');
+    var victoryBanner = document.getElementById('victory-banner');
+    var victoryScoreBadge = document.getElementById('victory-score-badge');
+    var victoryRestartBtn = document.getElementById('victory-restart-btn');
+    var gameoverOverlay = document.getElementById('gameover-overlay');
+    var restartBtn = document.getElementById('restart-btn');
+    var soundBtn = document.getElementById('sound-btn');
+    var fsBtn = document.getElementById('fs-btn');
+    var W = 0, H = 0, dpr = 1;
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       W = window.innerWidth;
@@ -295,15 +319,14 @@
     }
     window.addEventListener('resize', resize);
     resize();
-
-    const TARGET_SCORE = 5000;
-    let state = 'rules';
-    let score = 0;
-    let distance = 0;
-    let baseSpeed = 340;
-    let speed = baseSpeed;
-
-    const player = {
+    var TARGET_SCORE = 5000;
+    var state = 'playing';
+    var score = 0;
+    var energy = 100;
+    var distance = 0;
+    var baseSpeed = 330;
+    var speed = baseSpeed;
+    var player = {
       x: 0,
       vx: 0,
       tilt: 0,
@@ -314,44 +337,934 @@
       breathTimer: 0,
       invuln: 0
     };
-
-    const praisePhrases = new Array(
+    var praisePhrases = new Array(
       'О, салями пошла!',
       'Вот это вираж!',
-      'Красота какая!',
-      'На бутерброд хватит!',
-      'Жми, чемпион!'
-    );
-    const scoldPhrases = new Array(
-      'Осторожнее, я ж растаю!',
-      'Куда рулишь?!',
-      'Чуть ветки не сломал!',
-      'Смотри на трассу!'
-    );
-
-    let items = new Array();
-    let particles = new Array();
-    let snowPatch = new Array();
-    let victoryTimer = 0;
-    let biteCount = 0;
-
-    for (let i = 0; i < 45; i++) {
-      snowPatch.push({
-        z: Math.random(),
-        u: (Math.random() - 0.5) * 1.8,
-        r: 4 + Math.random() * 10
-      });
-    }
-
-    function getTrackCenterX(z) {
-      const curvePhase = (distance * 0.0018) - (1 - z) * 2.4;
-      return W * 0.5 + Math.sin(curvePhase) * (W * 0.16) * z;
-    }
-
-    function getTrackHalfWidth(z) {
-      const topHalf = Math.min(W * 0.14, 70);
-      const botHalf = Math.min(W * 0.42, 230);
-      return topHalf + (botHalf - topHalf) * Math.pow(z, 1.15);
-    }
-
-    function project(u, z) {
+'Красота какая!',
+'На бутерброд хватит!',
+'Жми, чемпион!'
+);
+var scoldPhrases = new Array(
+'Осторожнее, я ж растаю!',
+'Куда рулишь?!',
+'Чуть ветки не сломал!',
+'Смотри на трассу!'
+);
+var items = new Array();
+var particles = new Array();
+var snowPatch = new Array();
+var victoryTimer = 0;
+var biteCount = 0;
+for (var i = 0; i < 45; i++) {
+snowPatch.push({
+z: Math.random(),
+u: (Math.random() - 0.5) * 1.8,
+r: 4 + Math.random() * 10
+});
+}
+function formatNumber(num) {
+return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+}
+function getTrackCenterX(z) {
+var curvePhase = (distance * 0.0018) - (1 - z) * 2.4;
+return W * 0.5 + Math.sin(curvePhase) * (W * 0.16) * z;
+}
+function getTrackHalfWidth(z) {
+var topHalf = Math.min(W * 0.14, 70);
+var botHalf = Math.min(W * 0.42, 230);
+return topHalf + (botHalf - topHalf) * Math.pow(z, 1.15);
+}
+function project(u, z) {
+var horizonY = H * 0.24;
+var bottomY = H * 0.96;
+var y = horizonY + (bottomY - horizonY) * Math.pow(z, 1.35);
+var cx = getTrackCenterX(z);
+var hw = getTrackHalfWidth(z);
+var x = cx + u * hw;
+var scale = 0.18 + 0.95 * Math.pow(z, 1.15);
+return { x: x, y: y, scale: scale, cx: cx, hw: hw };
+}
+function resetGame() {
+score = 0;
+energy = 100;
+distance = 0;
+speed = baseSpeed;
+player.x = 0;
+player.vx = 0;
+player.tilt = 0;
+player.lookBackTimer = 0;
+player.speechText = '';
+player.speechTimer = 0;
+player.poleAnim = 0;
+player.invuln = 0;
+items = new Array();
+particles = new Array();
+victoryTimer = 0;
+biteCount = 0;
+victoryBanner.classList.add('hidden');
+gameoverOverlay.classList.add('hidden');
+updateHUD();
+for (var z = 0.15; z < 0.85; z += 0.12) {
+spawnRow(z);
+}
+state = 'playing';
+}
+function spawnRow(zPos) {
+var zVal = zPos || 0.02;
+var treeTypes = new Array('pine', 'spruce', 'birch');
+var sides = new Array(-1, 1);
+sides.forEach(function(side) {
+if (Math.random() < 0.85) {
+items.push({
+kind: 'forestTree',
+treeType: treeTypes[Math.floor(Math.random() * treeTypes.length)],
+u: side * (1.28 + Math.random() * 1.4),
+z: zVal + (Math.random() - 0.5) * 0.03
+});
+}
+});
+if (Math.random() < 0.25) {
+var flagSide = Math.random() < 0.5 ? -1 : 1;
+items.push({
+kind: 'flag',
+color: flagSide < 0 ? '#e74c3c' : '#2980b9',
+u: flagSide * 1.08,
+z: zVal
+});
+}
+var roll = Math.random();
+if (roll < 0.33) {
+items.push({
+kind: 'obstacleTree',
+u: (Math.random() - 0.5) * 1.45,
+z: zVal,
+hit: false
+});
+} else {
+var r2 = Math.random();
+var foodType = 'bread';
+var pts = 10;
+if (r2 > 0.72) {
+foodType = 'salami';
+pts = 50;
+} else if (r2 > 0.38) {
+foodType = 'cheese';
+pts = 25;
+}
+items.push({
+kind: 'food',
+foodType: foodType,
+pts: pts,
+u: (Math.random() - 0.5) * 1.5,
+z: zVal,
+spin: Math.random() * Math.PI * 2,
+collected: false
+});
+}
+}
+function updateHUD() {
+scoreEl.textContent = formatNumber(score);
+var clampedEnergy = Math.max(0, Math.min(100, Math.round(energy)));
+energyVal.textContent = clampedEnergy;
+energyFill.style.width = clampedEnergy + '%';
+if (clampedEnergy < 30) {
+energyFill.style.background = 'linear-gradient(90deg, #ff4d4d, #ff9f43)';
+} else {
+energyFill.style.background = 'linear-gradient(90deg, #2ecc71, #1abc9c)';
+}
+}
+function triggerSpeech(text, duration) {
+var dur = duration || 1.8;
+player.speechText = text;
+player.speechTimer = dur;
+player.lookBackTimer = dur;
+}
+function spawnSnowSpray(x, y, dir, count) {
+var cnt = count || 6;
+for (var i = 0; i < cnt; i++) {
+particles.push({
+x: x + (Math.random() - 0.5) * 14,
+y: y + (Math.random() - 0.5) * 6,
+vx: dir * (40 + Math.random() * 90) + (Math.random() - 0.5) * 30,
+vy: -30 - Math.random() * 70,
+r: 2.5 + Math.random() * 3.5,
+life: 0.45 + Math.random() * 0.25,
+maxLife: 0.7,
+color: '#ffffff'
+});
+}
+}
+function spawnScorePopup(x, y, text, color) {
+particles.push({
+isText: true,
+text: text,
+color: color,
+x: x,
+y: y,
+vx: 0,
+vy: -55,
+life: 0.85,
+maxLife: 0.85
+});
+}
+var steerInput = 0;
+var touchActive = false;
+var touchStartX = 0;
+window.addEventListener('keydown', function(e) {
+if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') steerInput = -1;
+if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') steerInput = 1;
+});
+window.addEventListener('keyup', function(e) {
+if ((e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') && steerInput < 0) steerInput = 0;
+if ((e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') && steerInput > 0) steerInput = 0;
+});
+canvas.addEventListener('pointerdown', function(e) {
+if (state !== 'playing') return;
+initAudio();
+touchActive = true;
+touchStartX = e.clientX;
+steerInput = e.clientX < W * 0.5 ? -0.85 : 0.85;
+});
+canvas.addEventListener('pointermove', function(e) {
+if (!touchActive || state !== 'playing') return;
+var dx = e.clientX - touchStartX;
+if (Math.abs(dx) > 8) {
+steerInput = Math.max(-1, Math.min(1, dx / 55));
+}
+});
+window.addEventListener('pointerup', function() {
+touchActive = false;
+steerInput = 0;
+});
+restartBtn.addEventListener('click', function() {
+initAudio();
+resetGame();
+});
+victoryRestartBtn.addEventListener('click', function() {
+initAudio();
+resetGame();
+});
+soundBtn.addEventListener('click', function() {
+soundEnabled = !soundEnabled;
+soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+});
+fsBtn.addEventListener('click', function() {
+if (tg && tg.expand) tg.expand();
+var el = document.documentElement;
+if (!document.fullscreenElement) {
+if (el.requestFullscreen) el.requestFullscreen().catch(function() {});
+else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+} else {
+if (document.exitFullscreen) document.exitFullscreen().catch(function() {});
+}
+});
+function drawRoundRect(x, y, w, h, r) {
+ctx.beginPath();
+if (ctx.roundRect) {
+ctx.roundRect(x, y, w, h, r);
+} else {
+ctx.rect(x, y, w, h);
+}
+}
+function drawBackgroundAndTrack() {
+var skyGrad = ctx.createLinearGradient(0, 0, 0, H * 0.28);
+skyGrad.addColorStop(0, '#4a90e2');
+skyGrad.addColorStop(1, '#cbe5ff');
+ctx.fillStyle = skyGrad;
+ctx.fillRect(0, 0, W, H * 0.28);
+var horizonY = H * 0.24;
+ctx.fillStyle = '#a8c8e8';
+ctx.beginPath();
+ctx.moveTo(0, horizonY);
+ctx.lineTo(W * 0.18, horizonY - 48);
+ctx.lineTo(W * 0.38, horizonY - 15);
+ctx.lineTo(W * 0.62, horizonY - 62);
+ctx.lineTo(W * 0.84, horizonY - 22);
+ctx.lineTo(W, horizonY - 45);
+ctx.lineTo(W, horizonY + 10);
+ctx.lineTo(0, horizonY + 10);
+ctx.closePath();
+ctx.fill();
+ctx.fillStyle = '#ffffff';
+ctx.beginPath();
+ctx.moveTo(W * 0.18, horizonY - 48);
+ctx.lineTo(W * 0.13, horizonY - 28);
+ctx.lineTo(W * 0.18, horizonY - 33);
+ctx.lineTo(W * 0.23, horizonY - 26);
+ctx.closePath();
+ctx.fill();
+ctx.beginPath();
+ctx.moveTo(W * 0.62, horizonY - 62);
+ctx.lineTo(W * 0.55, horizonY - 36);
+ctx.lineTo(W * 0.62, horizonY - 42);
+ctx.lineTo(W * 0.69, horizonY - 34);
+ctx.closePath();
+ctx.fill();
+var snowBg = ctx.createLinearGradient(0, horizonY, 0, H);
+snowBg.addColorStop(0, '#dcebfa');
+snowBg.addColorStop(1, '#eef6ff');
+ctx.fillStyle = snowBg;
+ctx.fillRect(0, horizonY, W, H - horizonY);
+var steps = 36;
+ctx.beginPath();
+for (var i = 0; i <= steps; i++) {
+var z = i / steps;
+var p = project(-1, z);
+if (i === 0) ctx.moveTo(p.x, p.y);
+else ctx.lineTo(p.x, p.y);
+}
+for (var j = steps; j >= 0; j--) {
+var z2 = j / steps;
+var p2 = project(1, z2);
+ctx.lineTo(p2.x, p2.y);
+}
+ctx.closePath();
+var trackGrad = ctx.createLinearGradient(0, horizonY, 0, H);
+trackGrad.addColorStop(0, '#f4f9ff');
+trackGrad.addColorStop(1, '#ffffff');
+ctx.fillStyle = trackGrad;
+ctx.fill();
+var sides = new Array(-1, 1);
+sides.forEach(function(side) {
+ctx.beginPath();
+for (var k = 0; k <= steps; k++) {
+var z3 = k / steps;
+var p3 = project(side, z3);
+if (k === 0) ctx.moveTo(p3.x, p3.y);
+else ctx.lineTo(p3.x, p3.y);
+}
+ctx.strokeStyle = '#9ec2e6';
+ctx.lineWidth = 4;
+ctx.stroke();
+});
+snowPatch.forEach(function(sp) {
+var p = project(sp.u * 0.85, sp.z);
+ctx.fillStyle = 'rgba(185, 214, 242, 0.45)';
+ctx.beginPath();
+ctx.ellipse(p.x, p.y, sp.r * p.scale * 1.6, sp.r * p.scale * 0.45, 0, 0, Math.PI * 2);
+ctx.fill();
+});
+}
+function drawTree(x, y, scale, type) {
+ctx.save();
+ctx.translate(x, y);
+ctx.scale(scale, scale);
+ctx.fillStyle = 'rgba(40, 75, 115, 0.18)';
+ctx.beginPath();
+ctx.ellipse(8, 0, 26, 7, 0, 0, Math.PI * 2);
+ctx.fill();
+if (type === 'birch') {
+ctx.fillStyle = '#f5f7fa';
+ctx.fillRect(-4, -75, 8, 75);
+ctx.fillStyle = '#2c3e50';
+ctx.fillRect(-4, -60, 4, 3);
+ctx.fillRect(0, -42, 4, 3);
+ctx.fillRect(-4, -22, 5, 3);
+ctx.fillStyle = '#d7e8f7';
+ctx.beginPath();
+ctx.arc(0, -78, 24, 0, Math.PI * 2);
+ctx.arc(-15, -65, 17, 0, Math.PI * 2);
+ctx.arc(15, -65, 17, 0, Math.PI * 2);
+ctx.fill();
+} else {
+ctx.fillStyle = '#5d4037';
+ctx.fillRect(-5, -18, 10, 18);
+var c1 = type === 'pine' ? '#1e6b43' : '#1b5e3a';
+var c2 = type === 'pine' ? '#278554' : '#237a4b';
+for (var tier = 0; tier < 3; tier++) {
+var w = 34 - tier * 7;
+var base = -14 - tier * 20;
+var top = base - 32;
+ctx.fillStyle = tier % 2 === 0 ? c1 : c2;
+ctx.beginPath();
+ctx.moveTo(0, top);
+ctx.lineTo(-w, base);
+ctx.lineTo(w, base);
+ctx.closePath();
+ctx.fill();
+ctx.fillStyle = '#ffffff';
+ctx.beginPath();
+ctx.moveTo(0, top);
+ctx.lineTo(-w * 0.45, top + 14);
+ctx.lineTo(0, top + 10);
+ctx.lineTo(w * 0.45, top + 14);
+ctx.closePath();
+ctx.fill();
+}
+}
+ctx.restore();
+}
+function drawFlag(x, y, scale, color) {
+ctx.save();
+ctx.translate(x, y);
+ctx.scale(scale, scale);
+ctx.strokeStyle = '#34495e';
+ctx.lineWidth = 3;
+ctx.beginPath();
+ctx.moveTo(0, 0);
+ctx.lineTo(0, -42);
+ctx.stroke();
+ctx.fillStyle = color;
+ctx.beginPath();
+ctx.moveTo(0, -42);
+ctx.lineTo(20, -35);
+ctx.lineTo(0, -28);
+ctx.closePath();
+ctx.fill();
+ctx.restore();
+}
+function drawFood(item, x, y, scale) {
+ctx.save();
+ctx.translate(x, y - 12 * scale);
+var bob = Math.sin(item.spin) * 4 * scale;
+ctx.translate(0, bob);
+ctx.scale(scale, scale);
+ctx.fillStyle = 'rgba(255, 215, 0, 0.25)';
+ctx.beginPath();
+ctx.arc(0, 0, 22, 0, Math.PI * 2);
+ctx.fill();
+if (item.foodType === 'bread') {
+ctx.fillStyle = '#8d5524';
+ctx.beginPath();
+ctx.moveTo(0, -16);
+ctx.lineTo(-16, 12);
+ctx.lineTo(16, 12);
+ctx.closePath();
+ctx.fill();
+ctx.fillStyle = '#e0ac69';
+ctx.beginPath();
+ctx.moveTo(0, -11);
+ctx.lineTo(-12, 9);
+ctx.lineTo(12, 9);
+ctx.closePath();
+ctx.fill();
+} else if (item.foodType === 'cheese') {
+ctx.fillStyle = '#f1c40f';
+ctx.beginPath();
+ctx.moveTo(-16, 10);
+ctx.lineTo(16, 10);
+ctx.lineTo(8, -14);
+ctx.closePath();
+ctx.fill();
+ctx.strokeStyle = '#d4ac0d';
+ctx.lineWidth = 2;
+ctx.stroke();
+ctx.fillStyle = '#d4ac0d';
+ctx.beginPath();
+ctx.arc(-2, 4, 2.5, 0, Math.PI * 2);
+ctx.arc(6, 5, 2, 0, Math.PI * 2);
+ctx.arc(3, -3, 2, 0, Math.PI * 2);
+ctx.fill();
+} else {
+ctx.fillStyle = '#a93226';
+ctx.beginPath();
+ctx.ellipse(0, 0, 16, 13, 0.2, 0, Math.PI * 2);
+ctx.fill();
+ctx.strokeStyle = '#f5b7b1';
+ctx.lineWidth = 2;
+ctx.stroke();
+ctx.fillStyle = '#fadbd8';
+var dots = new Array(
+new Array(-6, -3),
+new Array(5, -4),
+new Array(-2, 4),
+new Array(4, 3),
+new Array(0, -1)
+);
+dots.forEach(function(pt) {
+ctx.beginPath();
+ctx.arc(pt[0], pt[1], 2.1, 0, Math.PI * 2);
+ctx.fill();
+});
+}
+ctx.restore();
+}
+function drawSnowmanSkier(x, y, scale) {
+ctx.save();
+ctx.translate(x, y);
+ctx.scale(scale, scale);
+ctx.fillStyle = 'rgba(30, 60, 95, 0.22)';
+ctx.beginPath();
+ctx.ellipse(0, 4, 34, 10, 0, 0, Math.PI * 2);
+ctx.fill();
+ctx.save();
+ctx.rotate(player.tilt * 0.35);
+var skis = new Array(-12, 12);
+skis.forEach(function(lx) {
+ctx.fillStyle = '#e74c3c';
+drawRoundRect(lx - 4, -26, 8, 42, 4);
+ctx.fill();
+ctx.fillStyle = '#ffffff';
+ctx.fillRect(lx - 3, -20, 6, 4);
+});
+ctx.restore();
+var breathe = Math.sin(player.breathTimer * 8) * 1.8;
+ctx.save();
+ctx.rotate(player.tilt * 0.25);
+var bodyGrad = ctx.createRadialGradient(-6, -24, 4, 0, -20, 26);
+bodyGrad.addColorStop(0, '#ffffff');
+bodyGrad.addColorStop(1, '#cfe3f7');
+ctx.fillStyle = bodyGrad;
+ctx.beginPath();
+ctx.arc(0, -20, 23 + breathe * 0.4, 0, Math.PI * 2);
+ctx.fill();
+ctx.beginPath();
+ctx.arc(player.tilt * 4, -46, 17 + breathe * 0.5, 0, Math.PI * 2);
+ctx.fill();
+var pushOffset = Math.sin(player.poleAnim) * 12;
+var sides = new Array(-1, 1);
+sides.forEach(function(side) {
+var armX = side * 16 + player.tilt * 4;
+var armY = -48;
+var handX = side * 26 + player.tilt * 6;
+var handY = -36 + (side < 0 ? pushOffset : -pushOffset) * 0.5;
+ctx.strokeStyle = '#5d4037';
+ctx.lineWidth = 3.5;
+ctx.beginPath();
+ctx.moveTo(armX, armY);
+ctx.lineTo(handX, handY);
+ctx.stroke();
+ctx.strokeStyle = '#34495e';
+ctx.lineWidth = 2.5;
+ctx.beginPath();
+ctx.moveTo(handX, handY - 6);
+ctx.lineTo(handX + side * 8, handY + 34 - pushOffset);
+ctx.stroke();
+});
+var scarfWave = Math.sin(distance * 0.04) * 8;
+ctx.fillStyle = '#e74c3c';
+drawRoundRect(-14 + player.tilt * 5, -62, 28, 8, 4);
+ctx.fill();
+ctx.beginPath();
+ctx.moveTo(8 + player.tilt * 5, -58);
+ctx.quadraticCurveTo(26, -56 + scarfWave, 34, -42 + scarfWave);
+ctx.lineTo(27, -38 + scarfWave);
+ctx.quadraticCurveTo(20, -49 + scarfWave, 6 + player.tilt * 5, -53);
+ctx.closePath();
+ctx.fill();
+var headX = player.tilt * 6;
+var headY = -72;
+ctx.fillStyle = bodyGrad;
+ctx.beginPath();
+ctx.arc(headX, headY, 14, 0, Math.PI * 2);
+ctx.fill();
+ctx.fillStyle = '#2980b9';
+ctx.beginPath();
+ctx.arc(headX, headY - 4, 14, Math.PI, 0);
+ctx.fill();
+ctx.fillStyle = '#ffffff';
+ctx.beginPath();
+ctx.arc(headX, headY - 20, 5, 0, Math.PI * 2);
+ctx.fill();
+if (player.lookBackTimer > 0) {
+ctx.fillStyle = '#2c3e50';
+drawRoundRect(headX - 11, headY - 6, 22, 8, 3);
+ctx.fill();
+ctx.fillStyle = '#f39c12';
+drawRoundRect(headX - 9, headY - 5, 18, 6, 2);
+ctx.fill();
+ctx.fillStyle = '#e67e22';
+ctx.beginPath();
+ctx.moveTo(headX, headY + 1);
+ctx.lineTo(headX + 12, headY + 3);
+ctx.lineTo(headX, headY + 5);
+ctx.closePath();
+ctx.fill();
+ctx.strokeStyle = '#16293d';
+ctx.lineWidth = 2;
+ctx.beginPath();
+if (player.speechText.indexOf('Осторожнее') !== -1 || player.speechText.indexOf('Куда') !== -1) {
+ctx.arc(headX, headY + 10, 4, Math.PI * 1.1, Math.PI * 1.9);
+} else {
+ctx.arc(headX, headY + 6, 4, 0.1 * Math.PI, 0.9 * Math.PI);
+}
+ctx.stroke();
+} else {
+ctx.fillStyle = '#2c3e50';
+ctx.fillRect(headX - 13, headY - 5, 26, 4);
+}
+if (Math.sin(player.breathTimer * 4) > 0.65) {
+ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+ctx.beginPath();
+ctx.arc(headX + 18, headY - 4, 5, 0, Math.PI * 2);
+ctx.arc(headX + 24, headY - 8, 7, 0, Math.PI * 2);
+ctx.fill();
+}
+ctx.restore();
+if (player.speechTimer > 0 && player.speechText) {
+ctx.font = 'bold 13px sans-serif';
+var tw = ctx.measureText(player.speechText).width;
+var bw = tw + 20;
+var bh = 28;
+var bx = -bw / 2;
+var by = -126;
+ctx.fillStyle = '#ffffff';
+ctx.strokeStyle = '#2b4c6f';
+ctx.lineWidth = 2;
+drawRoundRect(bx, by, bw, bh, 12);
+ctx.fill();
+ctx.stroke();
+ctx.fillStyle = '#16293d';
+ctx.textAlign = 'center';
+ctx.textBaseline = 'middle';
+ctx.fillText(player.speechText, 0, by + bh / 2);
+}
+ctx.restore();
+}
+function drawVictoryCutscene(dt) {
+victoryTimer += dt;
+biteCount = Math.floor(victoryTimer / 1.5);
+var sky = ctx.createLinearGradient(0, 0, 0, H);
+sky.addColorStop(0, '#5ea8eb');
+sky.addColorStop(0.65, '#bfe2ff');
+sky.addColorStop(1, '#e8f4ff');
+ctx.fillStyle = sky;
+ctx.fillRect(0, 0, W, H);
+ctx.fillStyle = '#a3c6e8';
+ctx.beginPath();
+ctx.moveTo(W * 0.05, H * 0.68);
+ctx.lineTo(W * 0.19, H * 0.44);
+ctx.lineTo(W * 0.34, H * 0.68);
+ctx.closePath();
+ctx.fill();
+ctx.fillStyle = '#ffffff';
+ctx.beginPath();
+ctx.moveTo(W * 0.19, H * 0.44);
+ctx.lineTo(W * 0.145, H * 0.52);
+ctx.lineTo(W * 0.19, H * 0.50);
+ctx.lineTo(W * 0.235, H * 0.52);
+ctx.closePath();
+ctx.fill();
+ctx.fillStyle = '#a3c6e8';
+ctx.beginPath();
+ctx.moveTo(W * 0.68, H * 0.68);
+ctx.lineTo(W * 0.83, H * 0.41);
+ctx.lineTo(W * 0.97, H * 0.68);
+ctx.closePath();
+ctx.fill();
+ctx.fillStyle = '#ffffff';
+ctx.beginPath();
+ctx.moveTo(W * 0.83, H * 0.41);
+ctx.lineTo(W * 0.78, H * 0.50);
+ctx.lineTo(W * 0.83, H * 0.48);
+ctx.lineTo(W * 0.88, H * 0.50);
+ctx.closePath();
+ctx.fill();
+ctx.fillStyle = '#ffffff';
+ctx.beginPath();
+ctx.moveTo(0, H * 0.68);
+ctx.quadraticCurveTo(W * 0.5, H * 0.56, W, H * 0.68);
+ctx.lineTo(W, H);
+ctx.lineTo(0, H);
+ctx.closePath();
+ctx.fill();
+var treeX = W * 0.55;
+var treeBaseY = H * 0.77;
+var treeH = Math.min(H * 0.58, 430);
+ctx.fillStyle = '#6d4c41';
+ctx.fillRect(treeX - 18, treeBaseY - 28, 36, 36);
+var colors = new Array('#ff3d5a', '#2ecc71', '#3498db', '#ff9f43');
+for (var t = 0; t < 4; t++) {
+var tierW = (treeH * 0.38) * (1 - t * 0.18);
+var yBot = treeBaseY - 20 - t * (treeH * 0.19);
+var yTop = yBot - (treeH * 0.28);
+ctx.fillStyle = t % 2 === 0 ? '#1e824c' : '#26a65b';
+ctx.beginPath();
+ctx.moveTo(treeX, yTop);
+ctx.lineTo(treeX - tierW, yBot);
+ctx.lineTo(treeX + tierW, yBot);
+ctx.closePath();
+ctx.fill();
+ctx.strokeStyle = '#f1c40f';
+ctx.lineWidth = 4;
+ctx.beginPath();
+ctx.moveTo(treeX - tierW * 0.72, yBot - 12);
+ctx.quadraticCurveTo(treeX, yBot - 2, treeX + tierW * 0.72, yBot - 12);
+ctx.stroke();
+for (var b = -2; b <= 2; b++) {
+var bx = treeX + b * (tierW * 0.32);
+var by = yBot - 16 - Math.abs(b) * 4;
+ctx.fillStyle = colors[(t + b + 4) % colors.length];
+ctx.beginPath();
+ctx.arc(bx, by, 6.5, 0, Math.PI * 2);
+ctx.fill();
+}
+}
+var starY = treeBaseY - treeH * 0.85;
+ctx.fillStyle = '#f1c40f';
+ctx.beginPath();
+for (var s = 0; s < 5; s++) {
+var a1 = (s * 72 - 90) * Math.PI / 180;
+var a2 = (s * 72 - 54) * Math.PI / 180;
+var rOut = 20;
+var rIn = 9;
+if (s === 0) ctx.moveTo(treeX + Math.cos(a1) * rOut, starY + Math.sin(a1) * rOut);
+else ctx.lineTo(treeX + Math.cos(a1) * rOut, starY + Math.sin(a1) * rOut);
+ctx.lineTo(treeX + Math.cos(a2) * rIn, starY + Math.sin(a2) * rIn);
+}
+ctx.closePath();
+ctx.fill();
+var skiX = treeX - Math.min(W * 0.22, 165);
+var skiY = treeBaseY + 6;
+ctx.strokeStyle = '#2c3e50';
+ctx.lineWidth = 3;
+ctx.beginPath();
+ctx.moveTo(skiX + 28, skiY - 58);
+ctx.lineTo(skiX + 24, skiY + 4);
+ctx.moveTo(skiX + 36, skiY - 58);
+ctx.lineTo(skiX + 40, skiY + 4);
+ctx.stroke();
+ctx.save();
+ctx.translate(skiX, skiY);
+ctx.rotate(-0.12);
+ctx.fillStyle = '#1d6fe8';
+drawRoundRect(-8, -72, 11, 76, 5);
+ctx.fill();
+ctx.restore();
+ctx.save();
+ctx.translate(skiX + 14, skiY);
+ctx.rotate(0.05);
+ctx.fillStyle = '#1d6fe8';
+drawRoundRect(-5, -74, 11, 78, 5);
+ctx.fill();
+ctx.restore();
+var smX = skiX + 54;
+var smY = treeBaseY + 12;
+ctx.fillStyle = '#ffffff';
+ctx.strokeStyle = '#bfd8f2';
+ctx.lineWidth = 2;
+ctx.beginPath();
+ctx.arc(smX, smY - 22, 26, 0, Math.PI * 2);
+ctx.fill();
+ctx.stroke();
+ctx.beginPath();
+ctx.arc(smX + 2, smY - 52, 20, 0, Math.PI * 2);
+ctx.fill();
+ctx.stroke();
+ctx.beginPath();
+ctx.arc(smX + 1, smY - 78, 15, 0, Math.PI * 2);
+ctx.fill();
+ctx.stroke();
+ctx.fillStyle = '#1d6fe8';
+ctx.beginPath();
+ctx.arc(smX + 1, smY - 82, 15, Math.PI, 0);
+ctx.fill();
+ctx.fillStyle = '#ffffff';
+ctx.beginPath();
+ctx.arc(smX + 1, smY - 98, 5, 0, Math.PI * 2);
+ctx.fill();
+ctx.fillStyle = '#e74c3c';
+drawRoundRect(smX - 15, smY - 64, 32, 9, 4);
+ctx.fill();
+ctx.fillStyle = '#16293d';
+ctx.beginPath();
+ctx.arc(smX - 4, smY - 81, 2.3, 0, Math.PI * 2);
+ctx.arc(smX + 5, smY - 81, 2.3, 0, Math.PI * 2);
+ctx.fill();
+ctx.fillStyle = '#e67e22';
+ctx.beginPath();
+ctx.moveTo(smX, smY - 77);
+ctx.lineTo(smX - 15, smY - 75);
+ctx.lineTo(smX, smY - 72);
+ctx.closePath();
+ctx.fill();
+var chew = Math.sin(victoryTimer * 5) * 5;
+var swX = smX - 22;
+var swY = smY - 58 + chew;
+ctx.strokeStyle = '#5d4037';
+ctx.lineWidth = 3.5;
+ctx.beginPath();
+ctx.moveTo(smX - 10, smY - 52);
+ctx.lineTo(swX + 4, swY + 4);
+ctx.stroke();
+ctx.fillStyle = '#d38d45';
+drawRoundRect(swX - 12, swY + 2, 24, 6, 3);
+ctx.fill();
+ctx.fillStyle = '#f1c40f';
+drawRoundRect(swX - 11, swY - 3, 22, 5, 2);
+ctx.fill();
+ctx.fillStyle = '#a93226';
+drawRoundRect(swX - 12, swY - 8, 24, 6, 3);
+ctx.fill();
+var phrase = biteCount % 2 === 0
+? 'Хлеб, сыр и салями — мечта!'
+: 'Вкуснятина, наконец-то!';
+ctx.font = 'bold 16px sans-serif';
+var tw = ctx.measureText(phrase).width;
+var bx = Math.max(12, Math.min(W - tw - 36, treeX - (tw + 28) * 0.5));
+var by = smY - 145;
+ctx.fillStyle = '#ffffff';
+ctx.strokeStyle = '#1b8a4b';
+ctx.lineWidth = 3;
+drawRoundRect(bx, by, tw + 28, 38, 19);
+ctx.fill();
+ctx.stroke();
+ctx.fillStyle = '#16293d';
+ctx.textAlign = 'center';
+ctx.textBaseline = 'middle';
+ctx.fillText(phrase, bx + (tw + 28) * 0.5, by + 19);
+}
+var lastTime = performance.now();
+var spawnAccum = 0;
+function loop(now) {
+var dt = Math.min((now - lastTime) / 1000, 0.05);
+lastTime = now;
+if (state === 'victory') {
+drawVictoryCutscene(dt);
+requestAnimationFrame(loop);
+return;
+}
+if (state === 'playing') {
+speed = baseSpeed + (score / TARGET_SCORE) * 140;
+distance += speed * dt;
+player.breathTimer += dt * (1 + score / 4000);
+energy -= dt * 2.4;
+if (energy <= 0) {
+energy = 0;
+updateHUD();
+playCrashSound();
+state = 'gameover';
+document.getElementById('end-title').textContent = 'Энергия закончилась!';
+document.getElementById('final-score').textContent = formatNumber(score);
+gameoverOverlay.classList.remove('hidden');
+requestAnimationFrame(loop);
+return;
+}
+updateHUD();
+var prevPole = Math.floor(player.poleAnim / (Math.PI * 2));
+player.poleAnim += dt * 4.5;
+if (Math.floor(player.poleAnim / (Math.PI * 2)) > prevPole) {
+playPolePushSound();
+}
+var targetVx = steerInput * 1.45;
+player.vx += (targetVx - player.vx) * Math.min(1, dt * 10);
+player.x += player.vx * dt;
+player.x = Math.max(-0.92, Math.min(0.92, player.x));
+player.tilt += (player.vx * 0.8 - player.tilt) * Math.min(1, dt * 12);
+if (player.invuln > 0) player.invuln -= dt;
+if (player.lookBackTimer > 0) player.lookBackTimer -= dt;
+if (player.speechTimer > 0) player.speechTimer -= dt;
+var pPlayer = project(player.x, 0.88);
+if (Math.abs(player.vx) > 0.45 && Math.random() < 0.7) {
+spawnSnowSpray(pPlayer.x, pPlayer.y, -Math.sign(player.vx), 2);
+}
+snowPatch.forEach(function(sp) {
+sp.z += (speed / 950) * dt;
+if (sp.z > 1.05) {
+sp.z = 0.01;
+sp.u = (Math.random() - 0.5) * 1.8;
+}
+});
+spawnAccum += (speed / 950) * dt;
+if (spawnAccum >= 0.13) {
+spawnAccum = 0;
+spawnRow(0.01);
+}
+for (var i = items.length - 1; i >= 0; i--) {
+var it = items[i];
+it.z += (speed / 950) * dt;
+if (it.kind === 'food') it.spin += dt * 4;
+if (it.z > 0.83 && it.z < 0.93) {
+if (it.kind === 'food' && !it.collected && Math.abs(it.u - player.x) < 0.24) {
+it.collected = true;
+score += it.pts;
+energy = Math.min(100, energy + (it.pts === 50 ? 14 : it.pts === 25 ? 8 : 4));
+updateHUD();
+playPickupSound(it.pts);
+var pos = project(it.u, it.z);
+spawnScorePopup(pos.x, pos.y - 30, '+' + it.pts, it.pts === 50 ? '#ff3d5a' : '#27ae60');
+if (it.pts === 50 && player.speechTimer <= 0) {
+triggerSpeech(praisePhrases[Math.floor(Math.random() * praisePhrases.length)], 1.6);
+}
+if (score >= TARGET_SCORE) {
+updateHUD();
+state = 'victory';
+victoryScoreBadge.textContent = formatNumber(score) + ' очков';
+victoryBanner.classList.remove('hidden');
+playWinFanfare();
+}
+} else if (it.kind === 'obstacleTree' && !it.hit && player.invuln <= 0 && Math.abs(it.u - player.x) < 0.19) {
+it.hit = true;
+playCrashSound();
+var pos2 = project(player.x, 0.88);
+spawnSnowSpray(pos2.x, pos2.y, 1, 12);
+spawnSnowSpray(pos2.x, pos2.y, -1, 12);
+energy -= 25;
+if (energy > 0) {
+updateHUD();
+player.invuln = 1.2;
+triggerSpeech(scoldPhrases[Math.floor(Math.random() * scoldPhrases.length)], 1.8);
+} else {
+energy = 0;
+updateHUD();
+state = 'gameover';
+document.getElementById('end-title').textContent = 'Врезался в ёлку!';
+document.getElementById('final-score').textContent = formatNumber(score);
+gameoverOverlay.classList.remove('hidden');
+}
+}
+}
+if (it.z > 1.08 || it.collected) {
+items.splice(i, 1);
+}
+}
+for (var j = particles.length - 1; j >= 0; j--) {
+var pt = particles[j];
+pt.x += pt.vx * dt;
+pt.y += pt.vy * dt;
+pt.life -= dt;
+if (pt.life <= 0) particles.splice(j, 1);
+}
+}
+drawBackgroundAndTrack();
+items.sort(function(a, b) { return a.z - b.z; });
+var playerDrawn = false;
+var pPlayerDraw = project(player.x, 0.88);
+items.forEach(function(it) {
+if (!playerDrawn && it.z > 0.88) {
+if (player.invuln <= 0 || Math.floor(player.invuln * 14) % 2 === 0) {
+drawSnowmanSkier(pPlayerDraw.x, pPlayerDraw.y, pPlayerDraw.scale * 1.15);
+}
+playerDrawn = true;
+}
+var p = project(it.u, it.z);
+if (it.kind === 'forestTree' || it.kind === 'obstacleTree') {
+drawTree(p.x, p.y, p.scale * 1.1, it.treeType || 'spruce');
+} else if (it.kind === 'flag') {
+drawFlag(p.x, p.y, p.scale, it.color);
+} else if (it.kind === 'food') {
+drawFood(it, p.x, p.y, p.scale);
+}
+});
+if (!playerDrawn) {
+if (player.invuln <= 0 || Math.floor(player.invuln * 14) % 2 === 0) {
+drawSnowmanSkier(pPlayerDraw.x, pPlayerDraw.y, pPlayerDraw.scale * 1.15);
+}
+}
+particles.forEach(function(pt) {
+var alpha = Math.max(0, pt.life / pt.maxLife);
+ctx.save();
+ctx.globalAlpha = alpha;
+if (pt.isText) {
+ctx.font = '900 18px sans-serif';
+ctx.fillStyle = pt.color;
+ctx.strokeStyle = '#ffffff';
+ctx.lineWidth = 3;
+ctx.textAlign = 'center';
+ctx.strokeText(pt.text, pt.x, pt.y);
+ctx.fillText(pt.text, pt.x, pt.y);
+} else {
+ctx.fillStyle = pt.color;
+ctx.beginPath();
+ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+ctx.fill();
+}
+ctx.restore();
+});
+requestAnimationFrame(loop);
+}
+resetGame();
+requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
