@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Колбасный слалом</title>
-  <script src="https://telegram.org"></script>
-  <style>
+<script src="https://telegram.org"></script>
+а  <style>
     * {
       box-sizing: border-box;
       margin: 0;
@@ -647,7 +647,7 @@ maxLife: 0.85
 function shareGameResult() {
 var gameUrl = window.location.href;
 var msg = 'Я набрал ' + formatNumber(score) + ' очков в игре «Колбасный слалом»! Попробуй обогнать снеговика на лыжах:';
-var shareLink = 't.me' + encodeURIComponent(gameUrl) + '&text=' + encodeURIComponent(msg);
+var shareLink = 'https://t.me' + encodeURIComponent(gameUrl) + '&text=' + encodeURIComponent(msg);
 if (tg && tg.openTelegramLink) {
 tg.openTelegramLink(shareLink);
 } else {
@@ -1453,3 +1453,6 @@ requestAnimationFrame(loop);
 }
 prepareScene();
 requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
