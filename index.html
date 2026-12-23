@@ -1,8 +1,3 @@
-<script src="https://telegram.org"></script>
-<script>
-  window.Telegram.WebApp.ready();
-  window.Telegram.WebApp.expand();
-</script>
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -164,11 +159,6 @@
       transform: translateY(2px);
       box-shadow: 0 2px 0 #1e8449;
     }
-    .btn-secondary {
-      background: linear-gradient(180deg, #54a0ff, #2e86de);
-      box-shadow: 0 4px 0 #1b4f72;
-      margin-top: 10px;
-    }
     .hidden {
       display: none !important;
     }
@@ -319,7 +309,7 @@
 
     // Игрок (снеговик на лыжах)
     const player = {
-      x: 0, // смещение относительно центра трассы (-1 .. 1)
+      x: 0,
       vx: 0,
       tilt: 0,
       lookBackTimer: 0,
@@ -356,3 +346,11 @@
         z: Math.random(),
         u: (Math.random() - 0.5) * 1.8,
         r: 4 + Math.random() * 10
+      });
+    }
+
+    function getTrackCenterX(z) {
+      const curvePhase = (distance * 0.0018) - (1 - z) * 2.4;
+      return W * 0.5 + Math.sin(curvePhase) * (W * 0.16) * z;
+    }
+
