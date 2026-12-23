@@ -168,7 +168,6 @@
   <div id="game-wrap">
     <canvas id="canvas"></canvas>
 
-    <!-- Верхний интерфейс -->
     <div class="hud">
       <div class="hud-group">
         <div class="pill">🏆 <span id="score-val">0</span> / 5000</div>
@@ -182,7 +181,6 @@
       </div>
     </div>
 
-    <!-- Стартовое окно правил -->
     <div class="overlay" id="rules-overlay">
       <div class="card">
         <h1>🎿 Колбасный слалом</h1>
@@ -196,7 +194,6 @@
       </div>
     </div>
 
-    <!-- Экран поражения / рестарта -->
     <div class="overlay hidden" id="gameover-overlay">
       <div class="card">
         <h1 id="end-title">Упс, врезался в ёлку!</h1>
@@ -207,7 +204,6 @@
   </div>
 
   <script>
-    // --- Инициализация Telegram Web App ---
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) {
       tg.ready();
@@ -217,23 +213,24 @@
       }
     }
 
-    // --- Звуковой движок (Web Audio API без внешних файлов) ---
     let soundEnabled = true;
     let audioCtx = null;
 
     function initAudio() {
       if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
       }
-      if (audioCtx.state === 'suspended') {
+      if (audioCtx && audioCtx.state === 'suspended') {
         audioCtx.resume();
       }
     }
 
-    function playTone(freq, type, duration, vol = 0.15, slideFreq = null) {
+    function playTone(freq, type, duration, vol, slideFreq) {
       if (!soundEnabled) return;
       try {
         initAudio();
+        if (!audioCtx) return;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = type;
@@ -241,7 +238,7 @@
         if (slideFreq) {
           osc.frequency.exponentialRampToValueAtTime(slideFreq, audioCtx.currentTime + duration);
         }
-        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol || 0.15, audioCtx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
@@ -253,7 +250,7 @@
     function playPickupSound(points) {
       if (points === 50) {
         playTone(523.25, 'sine', 0.12, 0.18, 783.99);
-        setTimeout(() => playTone(783.99, 'triangle', 0.18, 0.18, 1046.5), 80);
+        setTimeout(function() { playTone(783.99, 'triangle', 0.18, 0.18, 1046.5); }, 80);
       } else if (points === 25) {
         playTone(440, 'sine', 0.14, 0.15, 659.25);
       } else {
@@ -270,13 +267,12 @@
     }
 
     function playWinFanfare() {
-      const notes = [523.25, 659.25, 783.99, 1046.5];
-      notes.forEach((n, i) => {
-        setTimeout(() => playTone(n, 'triangle', 0.25, 0.2), i * 130);
+      const notes = new Array(523.25, 659.25, 783.99, 1046.5);
+      notes.forEach(function(n, i) {
+        setTimeout(function() { playTone(n, 'triangle', 0.25, 0.2); }, i * 130);
       });
     }
 
-    // --- Основные переменные игры ---
     const canvas = document.getElementById('canvas');
     const ctx = canvas.getContext('2d');
     const scoreEl = document.getElementById('score-val');
@@ -301,13 +297,12 @@
     resize();
 
     const TARGET_SCORE = 5000;
-    let state = 'rules'; // rules | playing | victory | gameover
+    let state = 'rules';
     let score = 0;
     let distance = 0;
     let baseSpeed = 340;
     let speed = baseSpeed;
 
-    // Игрок (снеговик на лыжах)
     const player = {
       x: 0,
       vx: 0,
@@ -320,27 +315,26 @@
       invuln: 0
     };
 
-    const praisePhrases = [
+    const praisePhrases = new Array(
       'О, салями пошла!',
       'Вот это вираж!',
       'Красота какая!',
       'На бутерброд хватит!',
       'Жми, чемпион!'
-    ];
-    const scoldPhrases = [
+    );
+    const scoldPhrases = new Array(
       'Осторожнее, я ж растаю!',
       'Куда рулишь?!',
       'Чуть ветки не сломал!',
       'Смотри на трассу!'
-    ];
+    );
 
-    let items = [];
-    let particles = [];
-    let snowPatch = [];
+    let items = new Array();
+    let particles = new Array();
+    let snowPatch = new Array();
     let victoryTimer = 0;
     let biteCount = 0;
 
-    // Генерация снежных бугорков на полотне трассы
     for (let i = 0; i < 45; i++) {
       snowPatch.push({
         z: Math.random(),
@@ -354,3 +348,10 @@
       return W * 0.5 + Math.sin(curvePhase) * (W * 0.16) * z;
     }
 
+    function getTrackHalfWidth(z) {
+      const topHalf = Math.min(W * 0.14, 70);
+      const botHalf = Math.min(W * 0.42, 230);
+      return topHalf + (botHalf - topHalf) * Math.pow(z, 1.15);
+    }
+
+    function project(u, z) {
